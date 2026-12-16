@@ -352,33 +352,23 @@
           </aside>
           <div class="settings-content">
             <div class="settings-pane active" data-pane="general">
-              <div class="panel">
-                <div class="panel-head"><span>About</span></div>
-                <p class="hint">LuLune AutoClicker — fast clicker, macros, drawable zones, themes, and CPS overlay. Everything stays local on your PC.</p>
-                <div class="row"><b>LuLune AutoClicker</b> <span class="platform-badge" id="platform-badge">…</span></div>
-                <div class="row">Version <b id="app-version-label">v2.0.1</b></div>
-                <div class="row"><button id="check-updates-btn" type="button">Check for updates</button></div>
-              </div>
-              <div class="panel support-panel-wide">
-                <div class="panel-head"><span>Support LuLune</span></div>
-                
-                <div class="support-links wide">
-                  <button type="button" class="support-link yt" data-url="https://www.youtube.com/@lulunegmd"><img class="support-logo" src="../assets/youtube-logo.png" alt="" /><span>YouTube · @lulunegmd</span></button>
-                  <button type="button" class="support-link tw" data-url="https://www.twitch.tv/lulunegmd"><img class="support-logo" src="../assets/twitch-logo.png" alt="" /><span>Twitch · lulunegmd</span></button>
-                  <button type="button" class="support-link gh" data-url="https://github.com/LuLuneGMD"><img class="support-logo" src="../assets/github-mark.svg" alt="" /><span>GitHub · LuLuneGMD</span></button>
-                  <button type="button" class="support-link pj" data-url="https://github.com/LuLuneGMD/LuLune-Auto-Clicker"><img class="support-logo" src="../assets/logo.svg" alt="" /><span>Project · LuLune-Auto-Clicker</span></button>
-                  <button type="button" class="support-link dc" id="discord-copy-btn"><img class="support-logo" src="../assets/discord-mark.svg" alt="" /><span>Discord · lulunegmd</span></button>
+              <div class="panel support-card">
+                <div class="sc-row">
+                  <span class="sc-title">Support</span>
+                  <div class="sc-icons">
+                    <button type="button" class="sc-icon support-link" data-url="https://www.youtube.com/@lulunegmd" title="YouTube · @lulunegmd"><img src="../assets/youtube-logo.png" alt="YouTube" /></button>
+                    <button type="button" class="sc-icon support-link" data-url="https://www.twitch.tv/lulunegmd" title="Twitch · lulunegmd"><img src="../assets/twitch-logo.png" alt="Twitch" /></button>
+                    <button type="button" class="sc-icon support-link" data-url="https://github.com/LuLuneGMD/LuLune-Auto-Clicker" title="GitHub · LuLuneGMD/LuLune-Auto-Clicker"><img src="../assets/github-mark.svg" alt="GitHub" /></button>
+                    <button type="button" class="sc-icon" id="discord-copy-btn" title="Discord · lulunegmd"><img src="../assets/discord-mark.svg" alt="Discord" /></button>
+                  </div>
                 </div>
-              </div>
-              <div class="panel">
-                <div class="panel-head"><span>What's new in v2.0.1</span></div>
-                <ul class="whats-new">
-                  <li><b>Clicker fixed</b> — real clicks, precise CPS, instant start.</li>
-                  <li><b>F6 / F7 / F12</b> work even if another app uses them.</li>
-                  <li><b>Compact bar</b> by default — ═ in the title bar for the full view.</li>
-                  <li><b>Auto-update</b>, tray icon, new logo, simpler settings.</li>
-                </ul>
-                <p class="hint">Full details in the <b>Changelog</b> tab on the left.</p>
+                <div class="sc-row">
+                  <span class="sc-version">Version <b id="app-version-label">v2.1.0</b> <span class="platform-badge" id="platform-badge">…</span></span>
+                  <div class="sc-actions">
+                    <button type="button" id="show-changes-btn">› Changes</button>
+                    <button type="button" id="check-updates-btn">Check for updates</button>
+                  </div>
+                </div>
               </div>
               <div class="panel">
                 <div class="panel-head"><span>Usage</span></div>
@@ -403,10 +393,12 @@
                 <div class="row"><label data-i18n="goals.session">Session goal (0 = off)</label><input type="number" id="goals-session" min="0" value="0" /></div>
               </div>
               <div class="panel">
-                <div class="panel-head"><span data-i18n="language.label">Language</span></div>
-                <div class="segmented" id="language-segment">
-                  <button data-val="fr">FR</button>
-                  <button data-val="en" class="active">EN</button>
+                <div class="setting-row">
+                  <b data-i18n="language.label">Language</b>
+                  <div class="segmented small" id="language-segment">
+                    <button data-val="fr">FR</button>
+                    <button data-val="en" class="active">EN</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -443,13 +435,6 @@
                 <div class="panel-head-row"><span data-i18n="engine.timer">Session timer</span><div class="segmented small" id="sessiontimer-toggle"><button data-val="off" class="active">OFF</button><button data-val="on">ON</button></div></div>
                 <p class="hint" data-i18n="engine.timer.hint">Automatically stops after N minutes.</p>
                 <div class="row"><label>Minutes</label><input type="number" id="sessiontimer-minutes" min="1" value="30" /></div>
-              </div>
-              <div class="panel">
-                <div class="setting-row">
-                  <div><b data-i18n="confirm.highCps">Confirm high CPS</b><div class="hint" data-i18n="confirm.highCps.hint">Asks for confirmation before starting above the threshold.</div></div>
-                  <label class="switch"><input type="checkbox" id="confirm-highcps" checked><span></span></label>
-                </div>
-                <div class="row"><label>Threshold</label><input type="number" id="confirm-threshold" min="1" value="100" /></div>
               </div>
             </div>
 
@@ -489,57 +474,48 @@
 
             <div class="settings-pane" data-pane="appearance">
               <div class="panel">
-                <div class="panel-head"><span>Color theme</span></div>
-                
-                <div class="segmented" id="theme-segment">
-                  <button data-val="green" class="active">Green</button>
-                  <button data-val="blue">Blue</button>
-                  <button data-val="red">Red</button>
-                  <button data-val="light">Light</button>
-                </div>
-              </div>
-              <div class="panel">
-                <div class="panel-head-row">
-                  <span>Custom color</span>
-                  <div class="segmented small" id="custom-accent-toggle">
-                    <button data-val="off" class="active">OFF</button>
-                    <button data-val="on">ON</button>
+                <div class="setting-row">
+                  <b>Theme</b>
+                  <div class="segmented small" id="theme-segment">
+                    <button data-val="green" class="active">Dark</button>
+                    <button data-val="light">Light</button>
                   </div>
                 </div>
-                
-                <div class="custom-accent-wrap" id="custom-accent-wrap">
-                  <div class="color-wheel-row">
-                    <label class="color-wheel">
-                      <input type="color" id="appearance-custom-accent" value="#9ca3af" />
-                      <span class="color-wheel-ring" aria-hidden="true"></span>
-                    </label>
-                    <div class="color-wheel-meta">
-                      <div class="row"><label>Hue</label><input type="range" id="appearance-accent-hue" min="0" max="360" value="210" /><span id="appearance-accent-hue-val">210°</span></div>
-                      <div class="row"><label>Hex</label><input type="text" id="appearance-custom-hex" value="#9ca3af" maxlength="7" /></div>
-                    </div>
+                <div class="setting-row">
+                  <b>Accent</b>
+                  <div class="accent-swatches" id="accent-swatches">
+                    <button type="button" class="swatch" data-hex="#8b7cf6" style="--sw:#8b7cf6" title="Violet"></button>
+                    <button type="button" class="swatch" data-hex="#3b82f6" style="--sw:#3b82f6" title="Blue"></button>
+                    <button type="button" class="swatch" data-hex="#14b8a6" style="--sw:#14b8a6" title="Teal"></button>
+                    <button type="button" class="swatch" data-hex="#22c55e" style="--sw:#22c55e" title="Green"></button>
+                    <button type="button" class="swatch" data-hex="#f59e0b" style="--sw:#f59e0b" title="Amber"></button>
+                    <button type="button" class="swatch" data-hex="#ef4444" style="--sw:#ef4444" title="Red"></button>
+                    <button type="button" class="swatch" data-hex="#ec4899" style="--sw:#ec4899" title="Pink"></button>
+                    <label class="swatch swatch-custom" title="Custom"><input type="color" id="appearance-custom-accent" value="#8b7cf6" /></label>
                   </div>
                 </div>
               </div>
               <div class="panel">
-                <div class="setting-row"><div><b>Live CPS (in app)</b><div class="hint">Shows the CPS counter in views and the bottom bar.</div></div><label class="switch"><input type="checkbox" id="appearance-livecps" checked><span></span></label></div>
-                <div class="setting-row"><div><b>ON·CPS overlay badge</b><div class="hint">Small floating badge only while the clicker is running.</div></div><label class="switch"><input type="checkbox" id="appearance-overlaybadge" checked><span></span></label></div>
-                <div class="setting-row"><div><b>Status bar</b></div><label class="switch"><input type="checkbox" id="appearance-statusbar" checked><span></span></label></div>
-              </div>
-              <div class="panel">
-                <div class="panel-head"><span data-i18n="overlay.position">Overlay position</span></div>
-                <div class="segmented" id="overlay-position-segment">
-                  <button data-val="top-left" data-i18n="tab.topLeft">Top-left</button>
-                  <button data-val="top-right" class="active" data-i18n="tab.topRight">Top-right</button>
-                  <button data-val="bottom-left" data-i18n="tab.bottomLeft">Bottom-left</button>
-                  <button data-val="bottom-right" data-i18n="tab.bottomRight">Bottom-right</button>
+                <div class="setting-row"><b>Live CPS</b><label class="switch"><input type="checkbox" id="appearance-livecps" checked><span></span></label></div>
+                <div class="setting-row"><b>Status bar</b><label class="switch"><input type="checkbox" id="appearance-statusbar" checked><span></span></label></div>
+                <div class="setting-row"><b>CPS overlay</b><label class="switch"><input type="checkbox" id="appearance-overlaybadge" checked><span></span></label></div>
+                <div class="setting-row">
+                  <b data-i18n="overlay.position">Overlay position</b>
+                  <div class="segmented small" id="overlay-position-segment">
+                    <button data-val="top-left" title="Top-left">↖</button>
+                    <button data-val="top-right" class="active" title="Top-right">↗</button>
+                    <button data-val="bottom-left" title="Bottom-left">↙</button>
+                    <button data-val="bottom-right" title="Bottom-right">↘</button>
+                  </div>
                 </div>
-                <div class="slider-row" style="margin-top:10px"><label data-i18n="overlay.opacity">Overlay opacity</label><input type="range" id="appearance-overlayopacity" min="0" max="100" value="90" /><span id="appearance-overlayopacity-val">90%</span></div>
               </div>
               <div class="panel">
-                <div class="panel-head"><span data-i18n="uiMode.label">UI mode</span></div>
-                <div class="segmented" id="uimode-segment">
-                  <button data-val="normal" class="active" data-i18n="uiMode.normal">Normal</button>
-                  <button data-val="compact" data-i18n="uiMode.compact">Compact</button>
+                <div class="setting-row">
+                  <b data-i18n="uiMode.label">UI mode</b>
+                  <div class="segmented small" id="uimode-segment">
+                    <button data-val="normal" class="active" data-i18n="uiMode.normal">Normal</button>
+                    <button data-val="compact" data-i18n="uiMode.compact">Compact</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -615,21 +591,10 @@
     <div id="statusbar">
       <span id="statusbar-left"></span>
       <span id="statusbar-mid">Stopped • <span id="statusbar-clicks">0</span> clicks<span id="statusbar-cps-wrap"> • <span id="statusbar-livecps">0</span> CPS</span></span>
-      <span id="statusbar-right">v2.0.1</span>
+      <span id="statusbar-right">v2.1.0</span>
     </div>
   </div>
 
-  <div id="confirm-cps-modal" class="modal hidden" aria-hidden="true">
-    <div class="modal-card">
-      <div class="modal-kicker">CPS</div>
-      <h2 data-i18n="confirm.highCps">Confirm high CPS</h2>
-      <p class="hint" id="confirm-cps-text">High CPS. Continue?</p>
-      <div class="row" style="gap:10px;margin-top:14px">
-        <button type="button" id="confirm-cps-cancel" class="ghost-btn">Cancel</button>
-        <button type="button" id="confirm-cps-ok">Continue</button>
-      </div>
-    </div>
-  </div>
 
   <script src="renderer.js"></script>
 </body>

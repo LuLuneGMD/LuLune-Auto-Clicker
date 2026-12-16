@@ -1979,3 +1979,47 @@ body[data-theme="light"] .support-link.gh .support-logo { filter: invert(1); }
 /* no instructional text in the UI — only warnings stay */
 .hint:not(#processlist-warning):not(#confirm-cps-text),
 .howto-list { display: none !important; }
+
+/* ============ v2.1: Support card ============ */
+.support-card { display: flex; flex-direction: column; gap: 14px; padding: 16px 18px; }
+.sc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sc-title { font-weight: 800; font-size: 14px; }
+.sc-version { font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; }
+.sc-version b { color: var(--text-dim); font-weight: 700; }
+.sc-icons, .sc-actions { display: flex; gap: 6px; }
+.sc-icon {
+  width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 9px; border: 1px solid var(--border-soft); background: rgba(255,255,255,0.03); cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.sc-icon img { width: 17px; height: 17px; object-fit: contain; filter: grayscale(1) brightness(1.7); opacity: .7; transition: filter .15s, opacity .15s; }
+.sc-icon:hover { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.16); }
+.sc-icon:hover img { filter: none; opacity: 1; }
+.sc-actions button { height: 34px; padding: 0 14px; border-radius: 9px; font-weight: 700; }
+body[data-theme="light"] .sc-icon img { filter: grayscale(1) brightness(.4); }
+
+/* ============ v2.1: Appearance ============ */
+[data-pane="appearance"] .setting-row { min-height: 40px; }
+.accent-swatches { display: flex; gap: 8px; align-items: center; }
+.swatch {
+  width: 22px; height: 22px; padding: 0; border-radius: 50%; cursor: pointer; position: relative;
+  background: var(--sw, #888); border: 2px solid transparent; box-shadow: 0 0 0 1px rgba(255,255,255,0.08) inset;
+  transition: transform .12s, box-shadow .12s;
+}
+.swatch:hover { transform: scale(1.1); }
+.swatch.active { box-shadow: 0 0 0 2px var(--panel-solid), 0 0 0 4px var(--sw, #888); }
+.swatch-custom { background: conic-gradient(#ef4444, #f59e0b, #22c55e, #14b8a6, #3b82f6, #8b7cf6, #ec4899, #ef4444); overflow: hidden; }
+.swatch-custom.active { background: var(--sw); }
+.swatch-custom input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; border: 0; padding: 0; }
+#overlay-position-segment button { min-width: 34px; font-size: 14px; }
+
+#accent-swatches .swatch {
+  width: 22px; height: 22px; min-width: 0; min-height: 0; padding: 0; margin: 0;
+  border-radius: 50% !important; border: 0 !important; background: var(--sw, #888) !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.10);
+}
+#accent-swatches .swatch.active { box-shadow: 0 0 0 2px var(--panel-solid), 0 0 0 4px var(--sw, #888) !important; }
+#accent-swatches .swatch-custom { background: conic-gradient(#ef4444, #f59e0b, #22c55e, #14b8a6, #3b82f6, #8b7cf6, #ec4899, #ef4444) !important; }
+#accent-swatches .swatch-custom.active { background: var(--sw) !important; }
+[data-pane="general"] .row label { font-size: 13px; font-weight: 600; color: var(--text-dim); }
+[data-pane="general"] .row input[type="number"] { max-width: 120px; }

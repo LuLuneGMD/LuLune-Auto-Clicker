@@ -152,7 +152,7 @@ const DEFAULT_SETTINGS = {
   failsafe: { enabled: false, idleSeconds: 10 },
   sessionTimer: { enabled: false, minutes: 30 },
   hotkeys: { panic: 'F12', pause: 'F7' },
-  confirmHighCps: { enabled: true, threshold: 100 },
+  confirmHighCps: { enabled: false, threshold: 100 },
   discordRpc: {
     enabled: false,
     clientId: '',
@@ -192,8 +192,8 @@ const DEFAULT_SETTINGS = {
     overlayBadge: true,
     showLiveCps: true,
     matchImageColors: true,
-    customAccentEnabled: false,
-    customAccent: '#9ca3af',
+    customAccentEnabled: true,
+    customAccent: '#8b7cf6',
     overlayPosition: 'top-right',
     overlayOpacity: 90,
     uiMode: 'compact',
@@ -269,7 +269,7 @@ function applyPartialSettings(partial) {
 }
 
 let settings = mergeLoadedSettings(loadJSON(SETTINGS_FILE, {}));
-const ENGINE_VERSION = 6;
+const ENGINE_VERSION = 7;
 const loadedEngine = Number(settings._engineVersion) || 0;
 if (loadedEngine < ENGINE_VERSION) {
   if (loadedEngine < 2) {
@@ -285,6 +285,17 @@ if (loadedEngine < ENGINE_VERSION) {
   if (loadedEngine < 6) {
     settings.appearance = { ...settings.appearance, uiMode: 'compact', backgroundImage: '' };
     if (settings.language === 'en' && systemLang() === 'fr') settings.language = 'fr';
+  }
+  // v7: themes are Dark/Light + an accent color; old blue/red themes become accents
+  if (loadedEngine < 7) {
+    const ap = { ...settings.appearance };
+    const old = { blue: '#3b82f6', red: '#ef4444' }[ap.theme];
+    if (old) ap.customAccent = old;
+    else if (!ap.customAccentEnabled) ap.customAccent = '#8b7cf6';
+    ap.customAccentEnabled = true;
+    ap.theme = ap.theme === 'light' ? 'light' : 'green';
+    ap.overlayOpacity = 90;
+    settings.appearance = ap;
   }
   settings._engineVersion = ENGINE_VERSION;
   try { saveJSON(SETTINGS_FILE, settings); } catch (_) {}
@@ -840,13 +851,6 @@ function toggleClicking() {
   if (hotkeyCaptureActive) return;
   if (clicking) {
     stopClicking('Stopped from hotkey');
-    return;
-  }
-  const conf = settings.confirmHighCps || DEFAULT_SETTINGS.confirmHighCps;
-  const cps = Number(settings.cps) || 0;
-  if (conf.enabled && cps > (conf.threshold || 100)) {
-    // Ask renderer to confirm (works for F6 / global hotkey too)
-    send('confirm-high-cps', { cps, threshold: conf.threshold || 100 });
     return;
   }
   startClicking();
@@ -1445,11 +1449,6 @@ ipcMain.handle('update-settings', (e, partial) => {
 ipcMain.handle('toggle-clicking', () => { toggleClicking(); return { clicking, paused }; });
 let uiStartTimer = null;
 ipcMain.handle('start-clicking', (_e, opts) => {
-  const conf = settings.confirmHighCps || DEFAULT_SETTINGS.confirmHighCps;
-  const cps = Number(settings.cps) || 0;
-  if (conf.enabled && cps > (conf.threshold || 100) && !(opts && opts.confirmed)) {
-    return { needsConfirm: true, threshold: conf.threshold || 100, cps, clicking, paused };
-  }
   if (opts && opts.delayMs > 0) {
     // started with the mouse from the app: give time to move the cursor to the target
     if (uiStartTimer) clearTimeout(uiStartTimer);
@@ -1887,6 +1886,7 @@ async function fetchLatestRelease() {
 // Windows installer (NSIS) and Linux AppImage update themselves; unsigned macOS builds and the
 // portable zips can't, so the renderer falls back to the "Download" banner for those.
 let updaterState = { state: 'idle' };
+let updater = null;
 function sendUpdate(patch) {
   updaterState = { ...updaterState, ...patch };
   send('update-status', updaterState);
@@ -1896,6 +1896,7 @@ function setupAutoUpdater() {
   let autoUpdater;
   try { ({ autoUpdater } = require('electron-updater')); } catch (e) { engineLog('updater unavailable: ' + e.message); return; }
   updaterState.managed = true;
+  updater = autoUpdater;
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.on('update-available', (i) => sendUpdate({ state: 'downloading', version: i.version, percent: 0 }));
@@ -1923,8 +1924,12 @@ ipcMain.handle('get-latest-release', async () => {
 ipcMain.handle('check-updates', async () => {
   try {
     const r = await fetchLatestRelease();
-    if (!r.upToDate) await shell.openExternal(r.url);
-    return r;
+    if (!r.upToDate) {
+      // self-updating builds download it in place; others open the release page
+      if (updater) updater.checkForUpdates().catch(() => {});
+      else await shell.openExternal(r.url);
+    }
+    return { ...r, managed: !!updater };
   } catch (e) {
     return { current: APP_VERSION, latest: APP_VERSION, upToDate: true, error: e.message, url: GITHUB_URL };
   }

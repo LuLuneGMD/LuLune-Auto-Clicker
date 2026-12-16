@@ -1,10 +1,9 @@
-## What's new in 2.0.1
-- **Clicker fixed**: the edge stop (40 px on every screen border) was ON by default and silently stopped clicking — now OFF. Hold % (duty cycle) is really applied, timing is steadier, and the Start button no longer gets clicked by the clicker itself (2 s countdown).
-- **Hotkeys fixed**: F6/F7/F12 go through a keyboard hook, so they work even if another app holds the key. Only one LuLune runs at a time.
-- **Precise timing**: 60 CPS = 60 clicks/s.
-- **Auto-update**: next releases install themselves ("Restart and update"). Presets removed, simpler main view.
-- **Compact bar** (BlurAutoClicker style) — ═ button in the title bar. The normal interface is still there.
-- **Update banner** linked to GitHub releases, **new logo**, calmer look.
+## What's new in 2.1.0
+- **New logo**: crescent + crosshair.
+- **No more high-CPS confirmation**: starts right away at any speed.
+- **Support card** in General: YouTube, Twitch, GitHub, Discord, version, changelog and update check on two lines.
+- **Check for updates** downloads the update inside the app.
+- **Appearance rebuilt**: Dark/Light theme, accent swatches (+ custom color), display toggles, overlay corner.
 
 ## Install
 

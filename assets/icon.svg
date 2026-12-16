@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <mask id="crescent">
-      <rect width="512" height="512" fill="#fff"/>
-      <circle cx="306" cy="200" r="128" fill="#000"/>
-    </mask>
+    <mask id="m"><rect width="512" height="512" fill="#fff"/><circle cx="300" cy="212" r="132" fill="#000"/></mask>
   </defs>
-  <rect x="16" y="16" width="480" height="480" rx="120" fill="#16141f"/>
-  <circle cx="232" cy="262" r="148" fill="#f1edff" mask="url(#crescent)"/>
-  <path d="M300 250 L300 398 L338 362 L364 418 L390 406 L364 350 L414 348 Z" fill="#16141f" stroke="#16141f" stroke-width="50" stroke-linejoin="round"/>
-  <path d="M300 250 L300 398 L338 362 L364 418 L390 406 L364 350 L414 348 Z"
-        fill="#8b7cf6" stroke="#8b7cf6" stroke-width="18" stroke-linejoin="round"/>
+  <rect width="512" height="512" rx="116" fill="#0e0d13"/>
+  <rect x="3" y="3" width="506" height="506" rx="113" fill="none" stroke="#ffffff" stroke-opacity=".07" stroke-width="6"/>
+  <circle cx="240" cy="272" r="168" fill="#eceaf4" mask="url(#m)"/>
+  <g stroke="#8b7cf6" stroke-width="12" stroke-linecap="round">
+    <line x1="300" y1="140" x2="300" y2="172"/><line x1="300" y1="252" x2="300" y2="284"/>
+    <line x1="228" y1="212" x2="260" y2="212"/><line x1="340" y1="212" x2="372" y2="212"/>
+  </g>
+  <circle cx="300" cy="212" r="14" fill="#8b7cf6"/>
 </svg>

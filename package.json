@@ -1,6 +1,6 @@
 {
   "name": "lulune-autoclicker",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "LuLune AutoClicker - advanced cross-platform autoclicker (Windows, macOS, Linux)",
   "main": "main.js",
   "author": "LuLune",

@@ -1,4 +1,4 @@
-let state = { settings: {}, presets: [], macros: [], stats: {}, changelog: [], version: '2.0.1', discordUser: 'lulunegmd' };
+let state = { settings: {}, presets: [], macros: [], stats: {}, changelog: [], version: '2.1.0', discordUser: 'lulunegmd' };
 let recording = false;
 let recordedSteps = [];
 let editingMacroId = null;
@@ -189,8 +189,20 @@ function playClickSound(starting) {
   else playBeep(440, 0.1);
 }
 
+function syncAccentSwatches(hex) {
+  const h = String(hex || '').toLowerCase();
+  let preset = false;
+  $$('#accent-swatches .swatch[data-hex]').forEach((b) => {
+    const on = b.dataset.hex === h;
+    preset = preset || on;
+    b.classList.toggle('active', on);
+  });
+  const custom = document.querySelector('#accent-swatches .swatch-custom');
+  if (custom) { custom.classList.toggle('active', !!h && !preset); if (!preset && h) custom.style.setProperty('--sw', h); }
+}
+
 function applyTheme(theme) {
-  const t = ['green', 'blue', 'red', 'light'].includes(theme) ? theme : 'green';
+  const t = theme === 'light' ? 'light' : 'green';
   document.body.setAttribute('data-theme', t);
 }
 
@@ -494,6 +506,7 @@ async function applyAppearance(livePartial) {
     clearImageTint();
   }
 
+  syncAccentSwatches(customOn ? a.customAccent : '');
   const customWrap = $('#custom-accent-wrap');
   if (customWrap) customWrap.classList.toggle('is-on', customOn);
   const picker = $('#appearance-custom-accent');
@@ -895,6 +908,7 @@ function updateGoalsUI() {
 }
 
 function needsHighCpsConfirm() {
+  return false; // high-CPS confirmation removed
   const conf = state.settings?.confirmHighCps;
   if (!conf?.enabled) return false;
   const cps = Number(state.settings?.cps) || 0;
@@ -1970,6 +1984,7 @@ function bindBehaviorAppearanceKeybinds() {
     if ($('#appearance-custom-hex')) $('#appearance-custom-hex').value = e.target.value;
   });
   $('#appearance-custom-accent')?.addEventListener('change', (e) => commitCustomAccent(e.target.value));
+  $$('#accent-swatches .swatch[data-hex]').forEach((b) => b.addEventListener('click', () => commitCustomAccent(b.dataset.hex)));
   $('#appearance-custom-hex')?.addEventListener('change', (e) => {
     let v = e.target.value.trim();
     if (v && !v.startsWith('#')) v = '#' + v;
@@ -2119,12 +2134,21 @@ function bindMaintenance() {
   $('#reset-stats-btn').addEventListener('click', async () => { state.stats = await window.api.resetStats(); updateStatsUI(); });
   $('#open-diag-btn').addEventListener('click', () => window.api.openDiagnostics());
   const check = async () => {
+    const btn = document.querySelector('#check-updates-btn');
+    const label = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = L('Checking…', 'Vérification…'); }
     const r = await window.api.checkUpdates();
-    $('#statusbar-mid').textContent = r?.upToDate
-      ? `Up to date (v${r.current})`
-      : `Local version v${r?.current} · latest known v${r?.latest}`;
+    if (btn) {
+      btn.textContent = r?.error ? L('Offline', 'Hors ligne')
+        : r?.upToDate ? L('Up to date ✓', 'À jour ✓')
+        : (r?.managed ? L('Downloading…', 'Téléchargement…') : `v${r?.latest}`);
+      setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 2500);
+    }
   };
   $('#check-updates-btn')?.addEventListener('click', check);
+  $('#show-changes-btn')?.addEventListener('click', () => {
+    document.querySelector('.settings-tab[data-tab="changelog"]')?.click();
+  });
   $('#check-updates-btn-2')?.addEventListener('click', check);
 }
 
@@ -2278,7 +2302,7 @@ function applySettingsToUI() {
   syncSegment('adv-mouse-segment', s.mouseButton || 'left');
   syncSegment('adv-dblclick', s.doubleClick ? 'on' : 'off');
   syncSegment('adv-randspeed-toggle', s.speedRandomization?.enabled ? 'on' : 'off');
-  syncSegment('theme-segment', s.appearance?.theme || 'green');
+  syncSegment('theme-segment', s.appearance?.theme === 'light' ? 'light' : 'green');
   syncSegment('processlist-enable', s.processList?.enabled ? 'on' : 'off');
   syncSegment('processlist-mode', s.processList?.mode || 'whitelist');
   syncSegment('custom-zones-toggle', s.stopZones?.customZones?.enabled ? 'on' : 'off');

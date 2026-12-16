@@ -25,6 +25,17 @@ const GAME_PRESETS = [
 
 const CHANGELOG = [
   {
+    v: '2.1.0',
+    title: 'New logo, cleaner settings',
+    items: [
+      'New logo: crescent + crosshair.',
+      'High-CPS confirmation removed: the clicker starts right away at any speed.',
+      'General tab: compact Support card (YouTube, Twitch, GitHub, Discord), version, changelog and update check on two lines.',
+      '"Check for updates" now downloads the update in the app instead of opening the browser.',
+      'Appearance rebuilt: Dark/Light theme, accent color swatches (+ custom), display toggles, overlay corner. Hue slider, hex field and overlay opacity removed.'
+    ]
+  },
+  {
     v: '2.0.1',
     title: 'Clicker fixed, auto-update, compact bar, new logo',
     items: [
