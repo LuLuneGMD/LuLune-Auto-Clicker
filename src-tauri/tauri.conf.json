@@ -1,0 +1,106 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "RustClicker",
+  "mainBinaryName": "RustClicker",
+  "version": "1.0.0",
+  "identifier": "com.rustclicker.app",
+  "build": {
+    "beforeDevCommand": "npm run vite",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run frontend:build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "macOSPrivateApi": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "RustClicker",
+        "width": 760,
+        "height": 540,
+        "minWidth": 420,
+        "minHeight": 120,
+        "decorations": false,
+        "resizable": false,
+        "maximizable": false,
+        "center": true,
+        "visible": false,
+        "shadow": true,
+        "backgroundColor": "#101318"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; img-src 'self' data: blob: asset: http://asset.localhost; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "app",
+      "dmg",
+      "appimage",
+      "deb",
+      "rpm"
+    ],
+    "publisher": "RustClicker contributors",
+    "copyright": "Copyright (c) 2026 RustClicker contributors",
+    "category": "Utility",
+    "shortDescription": "Fast, precise and lightweight auto clicker for Windows, macOS and Linux.",
+    "longDescription": "Fast, precise and lightweight auto clicker for Windows, macOS and Linux.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "createUpdaterArtifacts": false,
+    "macOS": {
+      "minimumSystemVersion": "11.0",
+      "dmg": {
+        "background": "../packaging/macos/dmg-background.png",
+        "windowSize": {
+          "width": 660,
+          "height": 420
+        },
+        "appPosition": {
+          "x": 180,
+          "y": 215
+        },
+        "applicationFolderPosition": {
+          "x": 480,
+          "y": 215
+        }
+      }
+    },
+    "linux": {
+      "deb": {
+        "desktopTemplate": "../packaging/linux/app.desktop",
+        "files": {
+          "/usr/lib/udev/rules.d/70-rustclicker.rules": "../packaging/linux/70-rustclicker.rules"
+        },
+        "postInstallScript": "../packaging/linux/postinst.sh"
+      },
+      "rpm": {
+        "desktopTemplate": "../packaging/linux/app.desktop",
+        "files": {
+          "/usr/lib/udev/rules.d/70-rustclicker.rules": "../packaging/linux/70-rustclicker.rules"
+        },
+        "postInstallScript": "../packaging/linux/postinst.sh"
+      },
+      "appimage": {
+        "bundleMediaFramework": false
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [],
+      "pubkey": "",
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}

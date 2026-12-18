@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- RustClicker logo: a pointer with two click ripples. Flat colours so the
+       app can re-tint the accent at runtime (see src-tauri/src/icon.rs). -->
+  <rect x="64" y="64" width="896" height="896" rx="208" fill="#16191f"/>
+  <rect x="64" y="64" width="896" height="896" rx="208" fill="none" stroke="#2a3038" stroke-width="8"/>
+  <g fill="none" stroke="#2fd46b" stroke-linecap="round">
+    <path d="M232 317.4 A130 130 0 0 1 337.4 212" stroke-width="46"/>
+    <path d="M133.5 300 A230 230 0 0 1 320 113.5" stroke-width="46"/>
+  </g>
+  <path d="M360 340 L360 736 L456 646 L522 802 L594 772 L528 618 L654 618 Z"
+        fill="#f3f5f8" stroke="#f3f5f8" stroke-width="30" stroke-linejoin="round"/>
+</svg>

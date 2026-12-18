@@ -1,0 +1,6 @@
+# Lets the person logged in at the seat use /dev/uinput (to send clicks and
+# keys) and read input devices (for global hotkeys) on Wayland, where apps
+# have no other way to do either. "uaccess" grants access to the active local
+# session only, and it is revoked when that session ends or switches.
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
+SUBSYSTEM=="input", KERNEL=="event*", TAG+="uaccess"

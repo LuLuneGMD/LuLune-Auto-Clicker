@@ -1,150 +1,48 @@
 {
-  "name": "lulune-autoclicker",
-  "version": "2.1.0",
-  "description": "LuLune AutoClicker - advanced cross-platform autoclicker (Windows, macOS, Linux)",
-  "main": "main.js",
-  "author": "LuLune",
+  "name": "clicker-app",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
   "license": "MIT",
   "scripts": {
-    "start": "electron .",
-    "package:win": "electron-packager . LuLuneAutoClicker --platform=win32 --arch=x64 --out=dist --overwrite --asar --win32metadata.CompanyName=LuLune --win32metadata.FileDescription=LuLune AutoClicker --win32metadata.ProductName=LuLune AutoClicker --win32metadata.InternalName=LuLuneAutoClicker --win32metadata.OriginalFilename=LuLuneAutoClicker.exe && node scripts/postpackage.js win",
-    "package:mac": "electron-packager . LuLuneAutoClicker --platform=darwin --arch=x64 --out=dist --overwrite --asar --app-bundle-id=com.lulune.autoclicker --app-category-type=public.app-category.utilities && node scripts/postpackage.js mac",
-    "package:mac:arm64": "electron-packager . LuLuneAutoClicker --platform=darwin --arch=arm64 --out=dist --overwrite --asar --app-bundle-id=com.lulune.autoclicker --app-category-type=public.app-category.utilities && node scripts/postpackage.js mac",
-    "package:linux": "electron-packager . LuLuneAutoClicker --platform=linux --arch=x64 --out=dist --overwrite --asar && node scripts/postpackage.js linux",
-    "package:linux:arm64": "electron-packager . LuLuneAutoClicker --platform=linux --arch=arm64 --out=dist --overwrite --asar && node scripts/postpackage.js linux",
-    "package:all": "npm run package:win && npm run package:mac && npm run package:linux",
-    "zip:downloads": "node scripts/zip-downloads.js",
-    "dist:win": "electron-builder --win nsis zip --publish never && node scripts/copy-setup.js",
-    "dist:mac": "electron-builder --mac dmg zip --arm64 --x64 --publish never && node scripts/copy-setup.js",
-    "dist:linux": "electron-builder --linux AppImage zip --publish never && node scripts/copy-setup.js"
-  },
-  "devDependencies": {
-    "electron": "^31.0.0",
-    "electron-builder": "^25.1.8",
-    "electron-packager": "^17.1.2"
+    "brand": "node scripts/brand.mjs",
+    "dev": "npm run brand && tauri dev",
+    "build": "npm run brand && tauri build",
+    "vite": "vite",
+    "frontend:build": "tsc -b && vite build",
+    "test": "vitest run",
+    "test:rust": "cargo test --workspace",
+    "typecheck": "tsc -b",
+    "assets": "tauri icon assets/logo.svg -o src-tauri/icons",
+    "measure:cps": "cargo run -p clicker-platform --release --example measure",
+    "check:cross": "node scripts/check-cross.mjs",
+    "tauri": "tauri",
+    "package:win": "node scripts/package-win.mjs",
+    "dmg:background": "node scripts/dmg-background.mjs",
+    "updater:manifest": "node scripts/updater-manifest.mjs"
   },
   "dependencies": {
-    "@nut-tree-fork/nut-js": "4.2.6",
-    "discord-rpc": "^4.0.1",
-    "electron-updater": "^6.8.11",
-    "uiohook-napi": "^1.5.5"
+    "@fontsource-variable/inter": "^5.2.5",
+    "@tauri-apps/api": "^2.5.0",
+    "@tauri-apps/plugin-dialog": "^2.2.2",
+    "@tauri-apps/plugin-opener": "^2.2.7",
+    "@tauri-apps/plugin-process": "^2.2.1",
+    "@tauri-apps/plugin-updater": "^2.7.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
   },
-  "overrides": {
-    "register-scheme": "0.0.2"
-  },
-  "build": {
-    "appId": "com.lulune.autoclicker",
-    "productName": "LuLune AutoClicker",
-    "copyright": "LuLune",
-    "directories": {
-      "output": "release",
-      "buildResources": "build"
-    },
-    "npmRebuild": false,
-    "files": [
-      "**/*",
-      "!dist/**",
-      "!release/**",
-      "!website/**",
-      "!.ci-artifacts/**",
-      "!**/*.zip",
-      "!**/*.md",
-      "!mockups/**",
-      "!.github/**",
-      "!build/**"
-    ],
-    "asarUnpack": [
-      "**/*.node",
-      "node_modules/uiohook-napi/**",
-      "node_modules/@nut-tree-fork/**"
-    ],
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "LuLuneGMD",
-        "repo": "LuLune-Auto-Clicker"
-      }
-    ],
-    "win": {
-      "executableName": "LuLuneAutoClicker",
-      "signAndEditExecutable": false,
-      "artifactName": "LuLuneAutoClicker-Windows.${ext}",
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "zip",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "icon": "assets/icon.ico"
-    },
-    "nsis": {
-      "oneClick": true,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": false,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "LuLune AutoClicker",
-      "uninstallDisplayName": "LuLune AutoClicker",
-      "artifactName": "LuLuneAutoClicker-Setup.exe",
-      "deleteAppDataOnUninstall": false,
-      "runAfterFinish": true,
-      "include": "build/installer.nsh"
-    },
-    "mac": {
-      "category": "public.app-category.utilities",
-      "identity": null,
-      "hardenedRuntime": false,
-      "gatekeeperAssess": false,
-      "target": [
-        {
-          "target": "dmg",
-          "arch": [
-            "arm64",
-            "x64"
-          ]
-        },
-        {
-          "target": "zip",
-          "arch": [
-            "arm64",
-            "x64"
-          ]
-        }
-      ],
-      "artifactName": "LuLuneAutoClicker-macOS-${arch}.${ext}",
-      "icon": "assets/icon-1024.png"
-    },
-    "dmg": {
-      "title": "LuLune AutoClicker"
-    },
-    "linux": {
-      "category": "Utility",
-      "executableName": "LuLuneAutoClicker",
-      "synopsis": "LuLune AutoClicker",
-      "target": [
-        {
-          "target": "AppImage",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "zip",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "artifactName": "LuLuneAutoClicker-Linux.${ext}",
-      "icon": "assets/icon-512.png"
-    }
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.5.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "jsdom": "^26.1.0",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.4",
+    "vitest": "^3.1.2"
   }
 }

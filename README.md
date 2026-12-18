@@ -1,99 +1,216 @@
-<p align="center">
-  <img src="assets/icon-256.png" width="96" alt="LuLune AutoClicker logo" />
-</p>
+<div align="center">
+  <img src="assets/logo.svg" width="96" alt="" />
+  <h1>RustClicker</h1>
+  <p>Fast, precise and lightweight auto clicker for Windows, macOS and Linux.</p>
+</div>
 
-<h1 align="center">LuLune AutoClicker</h1>
+![Simple mode](docs/screenshots/app-simple.png)
 
-<p align="center">
-  An <b>experimental</b>, open-source autoclicker for <b>Windows · macOS · Linux</b>.<br/>
-  A small bar, one hotkey, real clicks, nothing else in the way.
-</p>
+| Advanced mode | Zones | Click points |
+| --- | --- | --- |
+| ![Advanced](docs/screenshots/app-advanced.png) | ![Zones](docs/screenshots/app-zones.png) | ![Points](docs/screenshots/app-points.png) |
 
-<p align="center">
-  <a href="https://github.com/LuLuneGMD/LuLune-Auto-Clicker/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/LuLuneGMD/LuLune-Auto-Clicker?label=release&color=8b7cf6"></a>
-  <img alt="Status: experimental" src="https://img.shields.io/badge/status-experimental-f5b942">
-  <img alt="Platforms" src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-16141f">
-  <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-16141f">
-</p>
+Written in Rust (engine, OS layer) and Tauri 2 + React (interface). The interface is available in English and French. MIT licence.
+The project is inspired by the features and the look of Blur AutoClicker, but all the code, design, icons, texts and sounds are original.
 
----
+> [!NOTE]
+> RustClicker replaces **LuLune AutoClicker**, the Electron app that used to live here. It is a new program written from scratch.
+> No RustClicker version has been published yet: build it from source (see [Development](#development)), or keep using [LuLune AutoClicker v2.0.1](https://github.com/LuLuneGMD/LuLune-Auto-Clicker/releases/tag/v2.0.1), which stays available.
 
-> [!WARNING]
-> **Experimental project.** LuLune is a side project that changes fast. Things can break between versions, settings can move, and some systems (Wayland, macOS without Accessibility) are only partly supported. Use it at your own risk, and check a game's rules before using an autoclicker in it.
+## Status
 
-## What it is
+| System | Builds | Automated tests | Run for real |
+| --- | --- | --- | --- |
+| Windows 10 / 11 | ✅ | ✅ | ✅ On a Windows 11 PC. Install, update over a running copy and uninstall were tested in an isolated folder |
+| Linux | ✅ | ✅ | On a GitHub test machine (Ubuntu, X11): the `.deb` installs, the hotkey starts and stops real clicks, a zone can be drawn. Not tried yet: Wayland, `.rpm`, `.AppImage` |
+| macOS | ✅ | ✅ | On a GitHub test machine (Apple Silicon): the app installs from the DMG, the hotkey starts and stops real clicks. Not tried yet: Intel Macs, the permission screens, drawing a zone |
 
-LuLune sends real mouse clicks (or key presses) at the speed you choose, started and stopped with a global hotkey, by default **F6**.
+Built-in updates stay off until a signing key is set (see [Releasing](#releasing)).
 
-By default it opens as a **compact bar**: speed, hotkey, button and a few options on two lines. The **═** button in the title bar switches to the full interface (zones, click points, macros, CPS test, settings).
+## Installation
 
-## Download
+### Windows 10 / 11
 
-| System | File | First launch |
-|---|---|---|
-| **Windows 10 / 11** | [**LuLuneAutoClicker-Setup.exe**](https://github.com/LuLuneGMD/LuLune-Auto-Clicker/releases/latest/download/LuLuneAutoClicker-Setup.exe) | SmartScreen → *More info* → *Run anyway* (the app isn't signed) |
-| **macOS, Apple Silicon** | [LuLuneAutoClicker-macOS-arm64.dmg](https://github.com/LuLuneGMD/LuLune-Auto-Clicker/releases/latest/download/LuLuneAutoClicker-macOS-arm64.dmg) | Right-click → *Open*, then allow **Accessibility** |
-| **macOS, Intel** | [LuLuneAutoClicker-macOS-x64.dmg](https://github.com/LuLuneGMD/LuLune-Auto-Clicker/releases/latest/download/LuLuneAutoClicker-macOS-x64.dmg) | Same as above |
-| **Linux** | [LuLuneAutoClicker-Linux.AppImage](https://github.com/LuLuneGMD/LuLune-Auto-Clicker/releases/latest/download/LuLuneAutoClicker-Linux.AppImage) | `chmod +x`, then run it. Needs an **X11** session (and `libfuse2`) |
+Download `RustClicker-<version>-setup.exe` and run it. No grey "Next > Next" wizard: one window, one button.
 
-Portable ZIPs and every older version are on the [Releases](https://github.com/LuLuneGMD/LuLune-Auto-Clicker/releases) page.
+| Welcome | Options | Progress | Done |
+| --- | --- | --- | --- |
+| ![Welcome](docs/screenshots/installer-welcome.png) | ![Options](docs/screenshots/installer-options.png) | ![Progress](docs/screenshots/installer-progress.png) | ![Done](docs/screenshots/installer-done.png) |
 
-**Updates:** the Windows installer and the Linux AppImage update themselves. When a new release comes out, LuLune downloads it in the background and shows *Restart and update*. On macOS, a banner links to the new download.
+- No administrator rights: it installs to `%LOCALAPPDATA%\Programs\RustClicker` (you can change this in Options).
+- Start menu shortcut, plus an optional desktop shortcut and launch at login.
+- Listed in Settings › Installed apps, with an uninstaller in the same style that offers to keep your settings.
 
-## How it works
+![Uninstaller](docs/screenshots/installer-uninstall.png)
 
-| Piece | Role |
-|---|---|
-| **Click engine** | [`libnut`](https://github.com/nut-tree/libnut) sends OS-level input (SendInput on Windows, CGEvent on macOS, XTest on Linux) |
-| **Hotkeys** | [`uiohook-napi`](https://github.com/SnosMe/uiohook-napi), a low-level keyboard hook, so F6 still works when another app has registered it. Falls back to Electron's `globalShortcut` |
-| **Timing** | Each click is scheduled from the planned time, not from "now", with a fine wait at the end, so 60 CPS really gives about 60 clicks per second |
-| **Safety** | Moving the mouse into a screen corner stops it. It never clicks on LuLune's own window. Panic key **F12**, pause key **F7** |
-| **App** | [Electron](https://www.electronjs.org/). Settings are stored locally as JSON, and there's no account, telemetry or network access except the GitHub update check |
+- Over an existing version, it updates or repairs. A running copy is closed cleanly (settings saved), then started again.
+- Without installing: `RustClicker-<version>-portable.zip`. Settings, statistics and logs stay in the `Data` folder next to the executable.
+- Silent install: `RustClicker-<version>-setup.exe /S` (options `/D=<folder>`, `--lang fr|en`). Silent uninstall: `uninstall.exe --uninstall /S [--keep-settings]`.
 
-## Features
+As long as the executable is not signed with a certificate, SmartScreen may show a warning on first launch ("More info › Run anyway").
 
-- **Speed:** clicks per second, minute, hour or day; a fixed interval; up to 1000 CPS.
-- **Input:** left, middle or right button, double click, or a keyboard key.
-- **Hold %** (how long each click stays pressed) and random speed variation.
-- **Toggle or Hold:** press the hotkey to switch on and off, or click only while the key is held.
-- **Limits:** stop after N clicks or a set time, plus a session timer.
-- **Stop zones:** screen corners, or rectangles you draw on screen.
-- **Click points:** a list of positions clicked in a loop.
-- **Macros:** record clicks and keys, give them a hotkey, share them as base64.
-- **Process list:** only click in (or never in) specific apps.
-- **CPS test**, a live CPS badge, a tray icon, themes, French and English.
+### macOS 11 and later (Intel and Apple Silicon)
 
-## Platform notes
+Open the `.dmg` and drag RustClicker to Applications.
 
-- **Windows:** works out of the box. If F6 does nothing, another program probably intercepts the key before it reaches LuLune; choose a different hotkey.
-- **macOS:** unsigned build. Open it with right-click → *Open*, then turn LuLune on in *System Settings → Privacy & Security → Accessibility*. Without that permission, clicks are blocked by the system.
-- **Linux:** needs X11 (or apps running through XWayland). Under a pure Wayland session, global clicks and hotkeys are blocked by design; LuLune shows a warning.
+![DMG preview](docs/screenshots/macos-dmg-preview.png)
+*Preview rendered from the real DMG background, not a screenshot taken on a Mac.*
 
-## Build it yourself
+On first launch, RustClicker asks for two permissions (System Settings › Privacy & Security) and shows a screen that takes you there:
+**Accessibility** to click, and **Input Monitoring** to see the hotkey while other apps are in front.
 
-```bash
-git clone https://github.com/LuLuneGMD/LuLune-Auto-Clicker.git
-cd LuLune-Auto-Clicker
-npm install
-npm start            # run from source
-npm run dist:win     # Windows installer + zip
-npm run dist:mac     # macOS dmg + zip   (on a Mac)
-npm run dist:linux   # Linux AppImage + zip (on Linux)
+If the build is not signed with an Apple Developer ID, right-click the app and choose Open the first time.
+
+### Linux (X11 and Wayland)
+
+- `.deb` (Debian, Ubuntu) or `.rpm` (Fedora, openSUSE): menu entry, icons and udev rule are installed for you.
+- `.AppImage`: make it executable and run it. On Wayland, the app offers to install the udev rule (`/dev/uinput`) in one click, because that is the only way to send clicks there.
+
+## What RustClicker does better
+
+- **Measured precision, not promised precision.** The engine schedules every click against an absolute deadline (no accumulated drift) and wakes up with the system's high-resolution timer. You can measure it yourself in Settings › Developer, or with `npm run measure:cps`:
+
+  | Requested | Measured | Error | Median delay | CPU |
+  | --- | --- | --- | --- | --- |
+  | 10 cps | 10.000 | 0.004% | 0.27 ms | 0.3% |
+  | 50 cps | 49.997 | 0.007% | 0.21 ms | 0.2% |
+  | 100 cps | 99.998 | 0.002% | 0.21 ms | 0.3% |
+  | 250 cps | 249.992 | 0.003% | 0.21 ms | 1.4% |
+  | 500 cps | 500.000 | 0.000% | 0.23 ms | 0.6% |
+  | 1000 cps | 999.963 | 0.004% | 0.22 ms | 1.2% |
+
+  *One Windows 11 PC, 10 s per speed, fixed interval. This measures the real scheduler and timer without sending clicks: a game or an app may handle fewer. With 35% randomness, the average stays within 0.3% over 10 s. On shared GitHub test machines, the worst error was 0.0034% on Linux and 0.14% on macOS (3 s per speed).*
+- **Quiet when idle.** About 0.4% of one core when nothing is clicking (measured on Windows 11 with the window open and the snow effect off). No allocation in the click loop, at most 10 interface updates per second, and the mouse is only watched when a hotkey uses one of its buttons. The installer is 3 MB.
+- **Memory: no miracle.** The Rust program itself uses about 6 MB, but the Windows web engine (WebView2) that draws the interface brings the total to about 200 MB of private memory.
+- **Pause and start zones** on top of stop zones, drawn directly on the screen.
+- **Click points** with their own click count and spread, captured at the cursor with a countdown.
+- **Interval mode** in milliseconds, on top of clicks per second, minute, hour or day.
+- **Presets** to save and recall a complete setup, and appearance profiles (a different look per page if you like).
+- **Master switch**: one key that turns every hotkey on or off, handy before typing text.
+- **Green dot on the icon** in the notification area (menu bar on macOS) while clicking, and a floating indicator with the time or clicks left.
+- **Windows, macOS and Linux** with the same features, and each system's limits shown in the app.
+- **Custom installers** and built-in updates on every system, including in-place updates for the portable version.
+- **Readable**: text colour adapts to the chosen accent to keep good contrast, and animations can be reduced.
+
+## Hotkeys and command line
+
+Default hotkey: **Ctrl + Y** (toggle). Everything can be changed in the app, including the in-app shortcuts (pages, presets, options).
+
+```
+RustClicker --page simple|advanced|zones|points|settings   open this page
+RustClicker --quit                                         close the running copy (settings saved)
+RustClicker --autostart                                    launch at login (used by the system)
 ```
 
-The native modules (`libnut`, `uiohook-napi`) have to be built on the target system, so don't cross-compile. Releases are built by [GitHub Actions](.github/workflows/build-release.yml) on Windows, macOS and Linux runners whenever a `v*` tag is pushed.
+Where your data is:
 
-Useful files: `main.js` (engine, hotkeys, updates), `extras.js` (hook, zones, overlay), `renderer/` (interface). User data lives in `%APPDATA%\lulune-autoclicker` (Windows), `~/Library/Application Support/lulune-autoclicker` (macOS) or `~/.config/lulune-autoclicker` (Linux). If clicks don't happen, `engine.log` in that folder records what the engine did.
+| | Settings and statistics | Logs |
+| --- | --- | --- |
+| Windows | `%APPDATA%\RustClicker` | `%LOCALAPPDATA%\RustClicker\Logs` |
+| macOS | `~/Library/Application Support/RustClicker` | `~/Library/Logs/RustClicker` |
+| Linux | `~/.config/rustclicker` | `~/.local/state/rustclicker/logs` |
 
-## Links
+A `portable.txt` file next to the executable moves everything into a `Data` folder beside it.
 
-<p>
-  <a href="https://www.youtube.com/@lulunegmd"><img src="assets/youtube-logo.png" width="18" alt="" /> YouTube</a> ·
-  <a href="https://www.twitch.tv/lulunegmd"><img src="assets/twitch-logo.png" width="18" alt="" /> Twitch</a> ·
-  <a href="https://github.com/LuLuneGMD">GitHub</a> ·
-  Discord: <b>lulunegmd</b>
-</p>
+## Limits of each system
 
-## License
+They are also shown in the app when they apply.
 
-[MIT](LICENSE). Do whatever you want with it, without any warranty.
+| System | Limit | Why |
+| --- | --- | --- |
+| Windows | A program without administrator rights cannot click in an administrator window | UIPI security. The app tells you and offers to restart as administrator |
+| macOS | Accessibility and Input Monitoring permissions are required | Apple's privacy protection |
+| Linux X11 | Keys sent by other programs cannot always be told apart from real ones | Simulated events are not marked |
+| Linux Wayland | Clicks and hotkeys go through `/dev/uinput` and `/dev/input` (udev rule) | Wayland does not let apps simulate or listen to input |
+| Linux Wayland | Corners, edges and zones: Hyprland only. App filter: Hyprland and Sway | Other desktops (GNOME, KDE) share neither the cursor position nor the active app |
+| Linux | The window cannot be hidden from screen captures | X11 and Wayland have no such feature |
+
+## Feature parity with Blur AutoClicker
+
+✅ means the feature is written for that system. "System limit" means it is impossible there, see the table above. What has really been tested is in [Status](#status).
+
+| Blur feature | Windows | macOS | Linux | In RustClicker |
+| --- | --- | --- | --- | --- |
+| On / off light | ✅ | ✅ | ✅ | Title bar, dot on the icon, floating indicator |
+| Left, middle and right button | ✅ | ✅ | ✅ | |
+| Double click | ✅ | ✅ | ✅ | |
+| Repeated key press, with upper case | ✅ | ✅ | ✅ | |
+| Toggle or hold mode | ✅ | ✅ | ✅ | Plus a master switch |
+| Custom hotkeys | ✅ | ✅ | ✅ | Exact modifiers, optionally ignores simulated keys |
+| Speed per second, minute, hour, day | ✅ | ✅ | ✅ | Interval mode in ms |
+| 500 cps cap, 1000 as an option | ✅ | ✅ | ✅ | |
+| Adjustable press length | ✅ | ✅ | ✅ | Per click or held down |
+| Random speed | ✅ | ✅ | ✅ | Keeps the average you asked for |
+| Stop in corners and on edges | ✅ | ✅ | ✅ X11, Hyprland · system limit elsewhere | On-screen preview |
+| Custom stop zones | ✅ | ✅ | ✅ X11, Hyprland · system limit elsewhere | Pause and start zones, drawn on screen |
+| Stop on Alt+Tab | ✅ | ✅ (⌘+Tab) | ✅ | |
+| Click or time limit | ✅ | ✅ | ✅ | Shows the time or clicks left |
+| Click at a chosen position | ✅ | ✅ | ✅ | Sequence of points, clicks and spread per point |
+| App filter (allow or block list) | ✅ | ✅ | ✅ X11, Hyprland, Sway · system limit elsewhere | |
+| Show the stop zones | ✅ | ✅ | ✅ | |
+| Stop reason | ✅ | ✅ | ✅ | |
+| Floating indicator and countdown | ✅ | ✅ | ✅ | Choice of countdown formats |
+| Custom sounds with trimming | ✅ | ✅ | ✅ | Six built-in sounds |
+| Theme, accent colour, background image | ✅ | ✅ | ✅ | Profiles, look per page, tinted icon |
+| Interface scale | ✅ | ✅ | ✅ | |
+| Usage statistics | ✅ | ✅ | ✅ | 30-day chart, day streak |
+| Search in settings | ✅ | ✅ | ✅ | |
+| First-run setup | ✅ | ✅ | ✅ | Guides you through macOS and Linux permissions |
+| Hide from screen captures | ✅ | ✅ | System limit | |
+| Restart as administrator | ✅ | Not needed (Accessibility permission) | Not needed (udev rule) | |
+| Notification area, launch at login | ✅ | ✅ | ✅ | |
+| Built-in updates | ✅ | ✅ | ✅ AppImage, .deb, .rpm | Portable version updated in place |
+| Snow from December to February | ✅ | ✅ | ✅ | Adjustable amount, pauses out of focus |
+| Diagnostic logs | ✅ | ✅ | ✅ | Automatic rotation |
+
+## Development
+
+You need stable Rust, Node 22 and, on Linux, the libraries listed in [ci.yml](.github/workflows/ci.yml).
+
+```
+npm ci
+npm run dev            app in development mode
+npm test               interface tests
+npm run test:rust      Rust tests (core, OS layer, app, installer)
+npm run measure:cps    real timer precision
+npm run check:cross    checks the OS layer for Linux and macOS from any machine
+npm run package:win    Windows installer and portable zip, in release/
+npm run build          DMG (macOS) or AppImage, .deb, .rpm (Linux)
+```
+
+How the code is organised:
+
+- `crates/core`: settings, scheduling, hotkeys, failsafes, statistics. No system calls, fully tested.
+- `crates/platform`: one implementation per system behind the same traits (`InputInjector`, `HotkeyListener`, `PreciseTimer`, `CursorInfo`, `ForegroundProcess`, `ScreenInfo`).
+- `src-tauri`: the app. `src`: the React interface.
+- `installer`: the Windows installer (WebView2 window, app compressed with Brotli).
+- `packaging`: DMG background, desktop files, udev rule and Linux post-install script.
+- `website`: the project's web page, published by [static.yml](.github/workflows/static.yml). It still presents LuLune AutoClicker.
+
+**Renaming the app**: change `name` in [brand.json](brand.json), then run `npm run brand`. Windows, notification area, installers, folders and identifiers follow.
+
+## Releasing
+
+Anyone with write access to the repository can publish a version. Nothing has to be installed on their computer, because GitHub builds the installers for the three systems.
+
+1. Set the new `version` in [brand.json](brand.json), run `npm run brand`, then commit and push.
+2. Wait for the green tick of the CI run in the **Actions** tab.
+3. Push a tag with the same number: `git tag v1.0.0`, then `git push origin v1.0.0`.
+4. [release.yml](.github/workflows/release.yml) builds everything and prepares a **draft** in the **Releases** tab. If one system fails to build, no draft is created.
+5. Open the draft, check the files and the notes, then click **Publish release**.
+
+To try the packages without publishing, open **Actions › Release › Run workflow** and pick a system. The files are attached to the run.
+
+Keys are stored in the GitHub secrets (Settings › Secrets and variables › Actions), never in the repository. Each one is optional: without it, that step is skipped.
+
+| Secret or variable | Used for |
+| --- | --- |
+| `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | Signing updates. Create the pair with `npx tauri signer generate -w rustclicker.key` (keep this file out of the repository) |
+| Variable `UPDATER_PUBKEY` | The matching public key. Turns built-in updates on |
+| `WINDOWS_CERTIFICATE` (.pfx in base64), `WINDOWS_CERTIFICATE_PASSWORD` | Authenticode signature (helps against the SmartScreen warning) |
+| `APPLE_CERTIFICATE` (.p12 in base64), `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY` | Developer ID signature |
+| `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID` | Notarization |
+
+## Licence
+
+[MIT](LICENSE)

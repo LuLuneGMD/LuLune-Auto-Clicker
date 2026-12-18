@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "cadence": {
+    "mode": "rate",
+    "rate": 25.0,
+    "unit": "s",
+    "intervalMs": 40,
+    "extendedLimit": false
+  },
+  "input": {
+    "kind": "mouse",
+    "button": "left",
+    "key": "",
+    "uppercase": false
+  },
+  "timing": {
+    "dutyEnabled": true,
+    "dutyPercent": 45.0,
+    "dutyMode": "click",
+    "randomizeEnabled": true,
+    "randomizePercent": 35.0,
+    "doubleClick": false
+  },
+  "limits": {
+    "clicksEnabled": false,
+    "clicks": 1000,
+    "timeEnabled": false,
+    "time": 60.0,
+    "timeUnit": "s"
+  },
+  "failsafe": {
+    "cornersEnabled": true,
+    "corners": {
+      "topLeft": 50,
+      "topRight": 50,
+      "bottomLeft": 50,
+      "bottomRight": 50
+    },
+    "edgesEnabled": true,
+    "edges": {
+      "top": 40,
+      "right": 40,
+      "bottom": 40,
+      "left": 40
+    },
+    "taskSwitcher": true,
+    "processFilterEnabled": false,
+    "processMode": "whitelist",
+    "processes": []
+  },
+  "zones": {
+    "enabled": false,
+    "list": []
+  },
+  "points": {
+    "enabled": false,
+    "stopWhenComplete": false,
+    "list": [],
+    "newClicks": 1,
+    "newRadius": 0
+  },
+  "hotkeys": {
+    "activation": "toggle",
+    "hotkey": "Ctrl+KeyY",
+    "strictModifiers": false,
+    "ignoreSynthetic": true,
+    "master": "",
+    "masterMode": "toggle",
+    "keybinds": {
+      "showSimple": "",
+      "showAdvanced": "",
+      "showZones": "",
+      "showPoints": "",
+      "showSettings": "",
+      "toggleActivation": "",
+      "toggleInputKind": "",
+      "toggleDoubleClick": "",
+      "toggleDutyMode": "",
+      "toggleRandomize": "",
+      "toggleLimits": "",
+      "toggleCorners": "",
+      "toggleEdges": "",
+      "toggleZones": "",
+      "togglePoints": "",
+      "toggleStopWhenComplete": ""
+    }
+  },
+  "appearance": {
+    "theme": "dark",
+    "accent": "#2fd46b",
+    "profiles": [],
+    "activeProfile": "",
+    "radius": 10,
+    "uiScale": 100,
+    "font": "inter",
+    "titleFont": "default",
+    "look": {
+      "image": "",
+      "imageOpacity": 100,
+      "imageBlur": 0,
+      "windowOpacity": 100,
+      "panelOpacity": 100,
+      "panelBlur": 0
+    },
+    "perPageLook": false,
+    "pageLooks": {},
+    "snow": true,
+    "snowAmount": 60,
+    "snowPauseUnfocused": true,
+    "reduceMotion": false,
+    "tintAppIcon": true,
+    "statusBar": {
+      "enabled": true,
+      "showSound": true,
+      "showPreset": true,
+      "showScale": true,
+      "showVersion": true
+    }
+  },
+  "behavior": {
+    "panel": "simple",
+    "language": "auto",
+    "advancedEnabled": true,
+    "alwaysOnTop": false,
+    "minimizeToTray": false,
+    "closeToTray": false,
+    "showStopReason": true,
+    "stopOverlay": true,
+    "rememberWindowPosition": true,
+    "windowPosition": {
+      "x": 0,
+      "y": 0,
+      "valid": false
+    },
+    "launchAtLogin": false,
+    "startMinimized": false,
+    "onboardingDone": false,
+    "elevationNotice": true,
+    "checkUpdates": true,
+    "alwaysRunAsAdmin": false,
+    "hideFromCapture": false,
+    "supportReminders": true,
+    "supportMilestoneClicks": 0,
+    "supportMilestoneSeconds": 0
+  },
+  "indicator": {
+    "enabled": true,
+    "corner": "top-right",
+    "color": "theme",
+    "customColor": "#ffffff",
+    "size": 32,
+    "offsetX": 24,
+    "offsetY": 24,
+    "flash": false,
+    "flashDim": 25.0,
+    "countdown": false,
+    "countdownStyle": "words",
+    "background": "card",
+    "backgroundStrength": 100.0
+  },
+  "sounds": {
+    "muted": false,
+    "volume": 60.0,
+    "start": {
+      "enabled": true,
+      "source": "builtin:rise",
+      "volume": 100.0,
+      "trimStartMs": 0,
+      "trimEndMs": 0
+    },
+    "stop": {
+      "enabled": true,
+      "source": "builtin:fall",
+      "volume": 100.0,
+      "trimStartMs": 0,
+      "trimEndMs": 0
+    },
+    "click": {
+      "enabled": false,
+      "source": "builtin:tick",
+      "volume": 100.0,
+      "trimStartMs": 0,
+      "trimEndMs": 0
+    },
+    "clickFast": false,
+    "recent": []
+  },
+  "presets": [],
+  "activePreset": null
+}

@@ -1,0 +1,5 @@
+# Same line endings everywhere: shell scripts and rustfmt need LF.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.icns binary

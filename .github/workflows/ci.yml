@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  frontend:
+    name: Frontend (types, tests, build)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx vite build
+
+  rust:
+    name: Rust (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux system libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev build-essential
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The app embeds the built frontend at compile time.
+      - run: npx vite build
+      - run: cargo fmt --all --check
+        if: runner.os == 'Linux'
+      - run: cargo clippy --workspace --all-targets --keep-going -- -D warnings
+      # Run even when the lints fail, so one run shows every problem.
+      - run: cargo test --workspace --no-fail-fast
+        if: ${{ !cancelled() }}
+      # Real OS timer, no input sent. Shared runners are noisy, hence the looser
+      # limit; the README's figures come from a real desktop.
+      - name: Timing precision (real vs requested clicks per second)
+        run: cargo run -p clicker-platform --release --example measure
+        env:
+          CPS_WINDOW_SECS: 3
+          CPS_MAX_ERROR: 5
+
+  installer:
+    name: Windows installer (build and sandbox install/uninstall)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/package-win.mjs
+      - name: Install, update and uninstall in a sandbox
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem release -Filter '*-setup.exe' | Select-Object -First 1
+          $sbx = Join-Path $env:RUNNER_TEMP 'sbx'
+          $p = Start-Process $setup.FullName -ArgumentList '/S','--sandbox',$sbx -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "install failed: $($p.ExitCode)" }
+          $name = (Get-Content brand.json | ConvertFrom-Json).name
+          $dir = Join-Path $sbx "Programs\$name"
+          if (-not (Test-Path "$dir\$name.exe")) { throw 'app missing after install' }
+          if (-not (Test-Path "$sbx\StartMenu\$name.lnk")) { throw 'Start menu shortcut missing' }
+          $p = Start-Process $setup.FullName -ArgumentList '/S','/UPDATE','--sandbox',$sbx -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "update failed: $($p.ExitCode)" }
+          $p = Start-Process "$dir\uninstall.exe" -ArgumentList '--uninstall','--sandbox',$sbx,'/S' -PassThru -Wait
+          Start-Sleep -Seconds 8
+          if (Test-Path $dir) { Get-ChildItem -Recurse $dir; throw 'files left after uninstall' }
+          if (Test-Path "HKCU:\Software\${name}InstallerSandbox") { throw 'registry left after uninstall' }
+          Write-Output 'sandbox install, update and uninstall: OK'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-preview
+          path: release/*
+          retention-days: 7
