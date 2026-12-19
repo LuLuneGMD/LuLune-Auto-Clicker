@@ -68,6 +68,15 @@ jobs:
         if: always() && env.WINDOWS_CERTIFICATE_PATH != ''
         shell: pwsh
         run: Remove-Item -Force $env:WINDOWS_CERTIFICATE_PATH
+      - name: Start the portable version, open every page, click, quit
+        shell: pwsh
+        run: scripts/smoke.ps1 (Get-Item release/*-portable.zip).FullName smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-windows
+          path: smoke/*
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: windows

@@ -101,6 +101,9 @@ impl Injector {
         };
         let event = CGEvent::new_mouse_event(source()?, if down { down_type } else { up_type }, at, cg_button)
             .map_err(|_| InjectError("cannot create a mouse event".into()))?;
+        // New events carry the keys held down. Control, often part of the
+        // hotkey, would turn a left click into a right click.
+        event.set_flags(event.get_flags() - CGEventFlags::CGEventFlagControl);
         event.set_integer_value_field(EventField::MOUSE_EVENT_CLICK_STATE, click_state);
         event.set_integer_value_field(EventField::EVENT_SOURCE_USER_DATA, OWN_INPUT_TAG as i64);
         event.post(CGEventTapLocation::HID);
