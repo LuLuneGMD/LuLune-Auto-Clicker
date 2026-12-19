@@ -127,7 +127,7 @@ function RateInputs({ compact }: { compact?: boolean }) {
   );
 }
 
-function ButtonChoice({ size }: { size?: "sm" }) {
+function ButtonChoice() {
   const { t } = useLocale();
   const s = useSettings();
   const buttons: Choice<MouseButton>[] = [
@@ -153,7 +153,6 @@ function ButtonChoice({ size }: { size?: "sm" }) {
   }
   return (
     <Segmented
-      size={size}
       label={t("input.title")}
       value={s.input.button}
       options={buttons}
@@ -187,37 +186,37 @@ export function SimplePanel() {
       </div>
       <div className="simple-group">
         <span className="group-label">{s.input.kind === "keyboard" ? t("input.key") : t("input.title")}</span>
-        <ButtonChoice size="sm" />
+        <ButtonChoice />
       </div>
       <div className="simple-group">
         <span className="group-label">{t("hotkey.title")}</span>
-        <div className="stacked-controls">
-          <KeyCapture
-            compact
-            label={t("hotkey.main")}
-            value={s.hotkeys.hotkey}
-            onChange={(v) =>
-              updateSettings((d) => {
-                d.hotkeys.hotkey = v;
-              })
-            }
-          />
-          <Segmented
-            size="sm"
-            label={t("hotkey.activation")}
-            value={s.hotkeys.activation}
-            options={[
-              { value: "toggle", label: t("hotkey.toggle") },
-              { value: "hold", label: t("hotkey.hold") },
-            ]}
-            onChange={(v) =>
-              updateSettings((d) => {
-                d.hotkeys.activation = v;
-              })
-            }
-          />
-        </div>
+        <KeyCapture
+          compact
+          label={t("hotkey.main")}
+          value={s.hotkeys.hotkey}
+          onChange={(v) =>
+            updateSettings((d) => {
+              d.hotkeys.hotkey = v;
+            })
+          }
+        />
         <HotkeyConflict />
+      </div>
+      <div className="simple-group">
+        <span className="group-label">{t("hotkey.activation")}</span>
+        <Segmented
+          label={t("hotkey.activation")}
+          value={s.hotkeys.activation}
+          options={[
+            { value: "toggle", label: t("hotkey.toggle") },
+            { value: "hold", label: t("hotkey.hold") },
+          ]}
+          onChange={(v) =>
+            updateSettings((d) => {
+              d.hotkeys.activation = v;
+            })
+          }
+        />
       </div>
     </div>
   );
@@ -234,7 +233,6 @@ function SpeedCard() {
   return (
     <Card
       title={t("speed.title")}
-      icon="simple"
       aside={
         <Segmented
           size="sm"
@@ -276,15 +274,14 @@ function InputCard() {
   return (
     <Card
       title={t("input.title")}
-      icon={s.input.kind === "mouse" ? "mouse" : "keyboard"}
       aside={
         <Segmented
           size="sm"
           label={t("input.title")}
           value={s.input.kind}
           options={[
-            { value: "mouse", label: t("input.mouse"), icon: "mouse" },
-            { value: "keyboard", label: t("input.keyboard"), icon: "keyboard" },
+            { value: "mouse", label: t("input.mouse") },
+            { value: "keyboard", label: t("input.keyboard") },
           ]}
           onChange={(v) =>
             updateSettings((d) => {
@@ -294,7 +291,7 @@ function InputCard() {
         />
       }
     >
-      <Field label={s.input.kind === "mouse" ? t("input.title") : t("input.key")}>
+      <Field label={s.input.kind === "mouse" ? t("input.button") : t("input.key")}>
         <ButtonChoice />
       </Field>
       {s.input.kind === "keyboard" && (
@@ -327,7 +324,7 @@ function HotkeyCard() {
   const s = useSettings();
   const h = s.hotkeys;
   return (
-    <Card title={t("hotkey.title")} icon="keyboard">
+    <Card title={t("hotkey.title")}>
       <Field label={t("hotkey.main")}>
         <KeyCapture
           label={t("hotkey.main")}
@@ -416,7 +413,7 @@ function TimingCard() {
   const tm = s.timing;
   const wholeRun = tm.dutyEnabled && tm.dutyMode === "hold";
   return (
-    <Card title={t("timing.title")} icon="clock">
+    <Card title={t("timing.title")}>
       <Field label={t("timing.duty")} hint={wholeRun ? t("timing.dutyHoldHint") : t("timing.dutyHint")}>
         <Toggle
           label={t("timing.duty")}
@@ -498,7 +495,7 @@ function LimitsCard() {
   const l = s.limits;
   const { timeUnits } = useUnits();
   return (
-    <Card title={t("limits.title")} icon="stop">
+    <Card title={t("limits.title")}>
       <Field label={t("limits.clicks")}>
         <div className="inline-controls">
           <NumberInput
@@ -584,7 +581,7 @@ function SidesEditor<K extends string>({
       {keys.map((k) => (
         <label key={k} className="side">
           <span>{labels[k]}</span>
-          <NumberInput label={labels[k]} value={values[k]} min={0} max={10000} suffix={t("common.px")} width={84} onChange={(v) => onChange(k, v)} />
+          <NumberInput label={labels[k]} value={values[k]} min={0} max={10000} suffix={t("common.px")} width={74} onChange={(v) => onChange(k, v)} />
         </label>
       ))}
     </div>
@@ -601,68 +598,60 @@ function SafetyCard() {
   return (
     <Card
       title={t("safety.title")}
-      icon="shield"
-      className="span-2"
       aside={
-        <Button size="sm" icon="eye" kind="ghost" onClick={() => void api.overlayOpen("preview")}>
+        <Button size="sm" kind="ghost" onClick={() => void api.overlayOpen("preview")}>
           {t("safety.preview")}
         </Button>
       }
     >
       {noCursor && <p className="notice warning">{t("safety.noCursor")}</p>}
-      <div className="two-col">
-        <div>
-          <ToggleField
-            label={t("safety.corners")}
-            checked={f.cornersEnabled}
-            onChange={(v) =>
-              updateSettings((d) => {
-                d.failsafe.cornersEnabled = v;
-              })
-            }
-          />
-          {f.cornersEnabled && (
-            <SidesEditor
-              keys={["topLeft", "topRight", "bottomLeft", "bottomRight"]}
-              values={f.corners}
-              labels={{
-                topLeft: t("safety.topLeft"),
-                topRight: t("safety.topRight"),
-                bottomLeft: t("safety.bottomLeft"),
-                bottomRight: t("safety.bottomRight"),
-              }}
-              onChange={(k, v) =>
-                updateSettings((d) => {
-                  d.failsafe.corners[k] = v;
-                })
-              }
-            />
-          )}
-        </div>
-        <div>
-          <ToggleField
-            label={t("safety.edges")}
-            checked={f.edgesEnabled}
-            onChange={(v) =>
-              updateSettings((d) => {
-                d.failsafe.edgesEnabled = v;
-              })
-            }
-          />
-          {f.edgesEnabled && (
-            <SidesEditor
-              keys={["top", "right", "bottom", "left"]}
-              values={f.edges}
-              labels={{ top: t("safety.top"), right: t("safety.right"), bottom: t("safety.bottom"), left: t("safety.left") }}
-              onChange={(k, v) =>
-                updateSettings((d) => {
-                  d.failsafe.edges[k] = v;
-                })
-              }
-            />
-          )}
-        </div>
-      </div>
+      <ToggleField
+        label={t("safety.corners")}
+        checked={f.cornersEnabled}
+        onChange={(v) =>
+          updateSettings((d) => {
+            d.failsafe.cornersEnabled = v;
+          })
+        }
+      />
+      {f.cornersEnabled && (
+        <SidesEditor
+          keys={["topLeft", "topRight", "bottomLeft", "bottomRight"]}
+          values={f.corners}
+          labels={{
+            topLeft: t("safety.topLeft"),
+            topRight: t("safety.topRight"),
+            bottomLeft: t("safety.bottomLeft"),
+            bottomRight: t("safety.bottomRight"),
+          }}
+          onChange={(k, v) =>
+            updateSettings((d) => {
+              d.failsafe.corners[k] = v;
+            })
+          }
+        />
+      )}
+      <ToggleField
+        label={t("safety.edges")}
+        checked={f.edgesEnabled}
+        onChange={(v) =>
+          updateSettings((d) => {
+            d.failsafe.edgesEnabled = v;
+          })
+        }
+      />
+      {f.edgesEnabled && (
+        <SidesEditor
+          keys={["top", "right", "bottom", "left"]}
+          values={f.edges}
+          labels={{ top: t("safety.top"), right: t("safety.right"), bottom: t("safety.bottom"), left: t("safety.left") }}
+          onChange={(k, v) =>
+            updateSettings((d) => {
+              d.failsafe.edges[k] = v;
+            })
+          }
+        />
+      )}
       <ToggleField
         label={t("safety.taskSwitcher")}
         hint={t("safety.taskSwitcherHint", { keys: switcherKeys })}
@@ -689,15 +678,17 @@ function SafetyCard() {
 
 export function AdvancedPanel() {
   return (
-    <div className="page-scroll">
-      <div className="toolbar">
+    <div className="page-body columns">
+      <div className="column">
         <RunButton />
-      </div>
-      <div className="grid">
         <SpeedCard />
-        <InputCard />
         <TimingCard />
+      </div>
+      <div className="column">
+        <InputCard />
         <HotkeyCard />
+      </div>
+      <div className="column">
         <LimitsCard />
         <SafetyCard />
       </div>

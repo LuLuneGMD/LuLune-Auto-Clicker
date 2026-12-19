@@ -1,5 +1,6 @@
 //! Everything the app shares between threads, in one place.
 
+use crate::fit::Home;
 use crate::input::InputState;
 use crate::runner::Runner;
 use crate::store::Store;
@@ -41,6 +42,7 @@ pub struct Core {
     /// Start in the tray instead of showing the window.
     pub start_hidden: AtomicBool,
     pub ui_ready: AtomicBool,
+    pub home: Home,
 }
 
 /// Locks a mutex, recovering the data if a panicking thread poisoned it.

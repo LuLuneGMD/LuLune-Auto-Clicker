@@ -160,7 +160,7 @@ They are also shown in the app when they apply.
 | Restart as administrator | ✅ | Not needed (Accessibility permission) | Not needed (udev rule) | |
 | Notification area, launch at login | ✅ | ✅ | ✅ | |
 | Built-in updates | ✅ | ✅ | ✅ AppImage, .deb, .rpm | Portable version updated in place |
-| Snow from December to February | ✅ | ✅ | ✅ | Adjustable amount, pauses out of focus |
+| Snow from December to February | ✅ | ✅ | ✅ | Turning crystals, wind, settles on the status bar; adjustable amount, pauses out of focus |
 | Diagnostic logs | ✅ | ✅ | ✅ | Automatic rotation |
 
 ## Development

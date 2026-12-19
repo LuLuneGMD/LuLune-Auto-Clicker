@@ -37,6 +37,8 @@ export interface TrayLabels {
 export const api = {
   bootstrap: () => invoke<Bootstrap>("get_bootstrap"),
   appReady: () => invoke<void>("app_ready"),
+  /** Returns the size the window got, smaller when the screen is too small. */
+  fitWindow: (width: number, height: number) => invoke<[number, number] | null>("fit_window", { width, height }),
   setSettings: (settings: Settings) => invoke<Settings>("set_settings", { settings }),
   resetSettings: () => invoke<Settings>("reset_settings"),
   exportSettings: (path: string) => invoke<void>("export_settings", { path }),

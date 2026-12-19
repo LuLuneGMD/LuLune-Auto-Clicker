@@ -1,31 +1,21 @@
 // The main window.
 
-import { getCurrentWindow, LogicalSize } from "@tauri-apps/api/window";
 import { useEffect, useRef, useState } from "react";
 import { goTo, StatusBar, TitleBar, Toasts } from "./components/Chrome";
 import { PermissionHelp, UpdateBanner, Welcome } from "./components/Dialogs";
 import { isSnowSeason, Snow } from "./components/Snow";
 import { formatDuration, type TKey } from "./i18n";
 import { api, on } from "./lib/api";
+import { STATUS_BAR, useFittedWindow } from "./lib/fit";
 import { matchesEvent } from "./lib/keys";
 import { useLocale } from "./lib/locale";
 import { playClicks, playSlot } from "./lib/sound";
 import { adoptSettings, refreshStats, store, toast, updateSettings, useApp, useSettings } from "./lib/store";
-import { applyTheme, pageLook } from "./lib/theme";
+import { applyTheme, pageLook, resolvePalette } from "./lib/theme";
 import type { Keybinds, Page, Settings, StopReason } from "./lib/types";
 import { AdvancedPanel, SimplePanel } from "./panels/Clicker";
 import { SettingsPage } from "./panels/Settings";
 import { PointsPanel, ZonesPanel } from "./panels/Targets";
-
-/** Window size per page, in CSS pixels at 100 % interface size. */
-export const PAGE_SIZE: Record<Page, [number, number]> = {
-  simple: [790, 158],
-  advanced: [800, 620],
-  zones: [780, 540],
-  points: [780, 540],
-  settings: [900, 640],
-};
-const STATUS_BAR_HEIGHT = 30;
 
 export function stopMessage(reason: StopReason, t: (k: TKey, v?: Record<string, string | number>) => string): string {
   switch (reason.kind) {
@@ -107,29 +97,6 @@ function useBackendEvents() {
       subscriptions.forEach((p) => void p.then((u) => u()));
     };
   }, []);
-}
-
-/** Room a full-window screen (welcome, permissions) needs on a small page. */
-export const DIALOG_SIZE: [number, number] = [720, 500];
-
-export function windowSize(page: Page, statusBar: boolean, dialog: boolean, banner = 0): [number, number] {
-  const [w, h] = PAGE_SIZE[page];
-  const height = h + (statusBar ? STATUS_BAR_HEIGHT : 0) + banner;
-  return dialog ? [Math.max(w, DIALOG_SIZE[0]), Math.max(height, DIALOG_SIZE[1])] : [w, height];
-}
-
-function useWindowSize(page: Page, settings: Settings) {
-  const scale = settings.appearance.uiScale / 100;
-  const status = settings.appearance.statusBar.enabled;
-  const permissions = useApp((s) => s.showPermissions && (s.capabilities?.missingPermissions.length ?? 0) > 0);
-  const dialog = !settings.behavior.onboardingDone || permissions;
-  const banner = useApp((s) => s.bannerHeight);
-  useEffect(() => {
-    const [w, h] = windowSize(page, status, dialog, banner);
-    void getCurrentWindow()
-      .setSize(new LogicalSize(Math.round(w * scale), Math.round(h * scale)))
-      .catch(() => undefined);
-  }, [page, scale, status, dialog, banner]);
 }
 
 const KEYBIND_ACTIONS: Record<keyof Keybinds, (d: Settings) => void | Page> = {
@@ -243,7 +210,7 @@ export function App() {
   const page = useApp((s) => s.page);
   const running = useApp((s) => s.run.running);
   useBackendEvents();
-  useWindowSize(page, settings);
+  const fitted = useFittedWindow(page, settings);
   useKeybinds(settings);
   useStopAreaPreview(settings);
   useTrayLabels();
@@ -251,6 +218,9 @@ export function App() {
   useEffect(() => {
     applyTheme(settings.appearance, page);
   }, [settings.appearance, page]);
+
+  // Ready before the settings page opens, whose height depends on it.
+  useEffect(() => void refreshStats(), []);
 
   const navigated = useRef({ from: page, yet: false });
   if (page !== navigated.current.from) navigated.current.yet = true;
@@ -262,11 +232,20 @@ export function App() {
   return (
     <div className={`app page-${page}${running ? " is-running" : ""}`}>
       <BackgroundImage path={look.image} />
-      {snow && <Snow amount={settings.appearance.snowAmount} pauseUnfocused={settings.appearance.snowPauseUnfocused} />}
+      {snow && (
+        <Snow
+          amount={settings.appearance.snowAmount}
+          pauseUnfocused={settings.appearance.snowPauseUnfocused}
+          ground={settings.appearance.statusBar.enabled ? STATUS_BAR : 0}
+          light={resolvePalette(settings.appearance).base === "light"}
+        />
+      )}
       <TitleBar />
       <UpdateBanner />
-      <main className={navigated.current.yet ? "content entering" : "content"} key={page}>
-        <Panel />
+      <main className={`content${navigated.current.yet ? " entering" : ""}${fitted.clipped ? " clipped" : ""}`} key={page}>
+        <div className="page" ref={fitted.ref} style={{ width: fitted.width }}>
+          <Panel />
+        </div>
       </main>
       <StatusBar />
       <Toasts />

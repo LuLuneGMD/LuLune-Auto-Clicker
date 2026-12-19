@@ -91,6 +91,7 @@ export const fr: Strings = {
   "speed.extendedHint": "Au-delà de 500 cps, beaucoup d'applications et de jeux perdent des clics.",
 
   "input.title": "Clic",
+  "input.button": "Bouton",
   "input.mouse": "Souris",
   "input.keyboard": "Clavier",
   "input.left": "Gauche",
@@ -229,6 +230,7 @@ export const fr: Strings = {
   "behavior.feedback": "Retours",
   "behavior.showStopReason": "Indiquer pourquoi le clic s'est arrêté",
   "behavior.stopOverlay": "Montrer les zones de sécurité à l'écran après un changement",
+  "behavior.advancedPages": "Afficher les pages Avancé, Zones et Points de clic",
   "behavior.privacy": "Système",
   "behavior.hideFromCapture": "Masquer l'application des captures et enregistrements d'écran",
   "behavior.elevationNotice": "Prévenir quand l'application cible tourne en administrateur",

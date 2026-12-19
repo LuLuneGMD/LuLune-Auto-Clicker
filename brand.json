@@ -1,7 +1,7 @@
 {
   "name": "RustClicker",
   "identifier": "",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "publisher": "RustClicker contributors",
   "description": "Fast, precise and lightweight auto clicker for Windows, macOS and Linux.",
   "accent": "#2fd46b",

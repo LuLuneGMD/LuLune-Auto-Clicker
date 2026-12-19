@@ -83,23 +83,22 @@ export function ZonesPanel() {
   const s = useSettings();
   const z = s.zones;
   return (
-    <div className="page-scroll">
+    <div className="page-body">
       <div className="toolbar">
         <RunButton />
         <span className="grow" />
-        <Button icon="eye" kind="ghost" onClick={() => void api.overlayOpen("preview")}>
+        <Button kind="ghost" onClick={() => void api.overlayOpen("preview")}>
           {t("safety.preview")}
         </Button>
-        <Button icon="plus" onClick={() => updateSettings((d) => void d.zones.list.push({ id: "", name: "", x: 100, y: 100, width: 200, height: 150, action: "stop", enabled: true }))}>
+        <Button onClick={() => updateSettings((d) => void d.zones.list.push({ id: "", name: "", x: 100, y: 100, width: 200, height: 150, action: "stop", enabled: true }))}>
           {t("zones.addManual")}
         </Button>
-        <Button icon="crosshair" kind="primary" onClick={() => void api.overlayOpen("zone")}>
+        <Button onClick={() => void api.overlayOpen("zone")}>
           {t("zones.draw")}
         </Button>
       </div>
       <Card
         title={t("zones.title")}
-        icon="zones"
         aside={
           <Toggle
             label={t("zones.title")}
@@ -141,36 +140,38 @@ function PointRow({ point, index, count, active }: { point: ClickPoint; index: n
       <div className="row-head">
         <span className="point-index">{index + 1}</span>
         <TextInput label={t("common.name")} value={point.name} placeholder={t("points.unnamed", { n: index + 1 })} maxLength={40} onChange={(v) => edit((p) => (p.name = v))} />
-        <IconButton
-          icon="up"
-          title={t("common.moveUp")}
-          disabled={index === 0}
-          onClick={() =>
-            updateSettings((d) => {
-              d.points.list = move(d.points.list, index, index - 1);
-            })
-          }
-        />
-        <IconButton
-          icon="down"
-          title={t("common.moveDown")}
-          disabled={index === count - 1}
-          onClick={() =>
-            updateSettings((d) => {
-              d.points.list = move(d.points.list, index, index + 1);
-            })
-          }
-        />
-        <IconButton
-          icon="trash"
-          className="danger"
-          title={t("common.delete")}
-          onClick={() =>
-            updateSettings((d) => {
-              d.points.list = d.points.list.filter((p) => p.id !== point.id);
-            })
-          }
-        />
+        <div className="row-actions">
+          <IconButton
+            icon="up"
+            title={t("common.moveUp")}
+            disabled={index === 0}
+            onClick={() =>
+              updateSettings((d) => {
+                d.points.list = move(d.points.list, index, index - 1);
+              })
+            }
+          />
+          <IconButton
+            icon="down"
+            title={t("common.moveDown")}
+            disabled={index === count - 1}
+            onClick={() =>
+              updateSettings((d) => {
+                d.points.list = move(d.points.list, index, index + 1);
+              })
+            }
+          />
+          <IconButton
+            icon="trash"
+            className="danger"
+            title={t("common.delete")}
+            onClick={() =>
+              updateSettings((d) => {
+                d.points.list = d.points.list.filter((p) => p.id !== point.id);
+              })
+            }
+          />
+        </div>
       </div>
       <div className="coords">
         <label>
@@ -211,20 +212,19 @@ export function PointsPanel() {
     });
   });
   return (
-    <div className="page-scroll">
+    <div className="page-body">
       <div className="toolbar">
         <RunButton />
         <span className="grow" />
-        <Button icon="clock" onClick={startCountdown} disabled={left > 0}>
+        <Button onClick={startCountdown} disabled={left > 0}>
           {left > 0 ? t("points.countdown", { n: left }) : t("points.addAtCursor")}
         </Button>
-        <Button icon="crosshair" kind="primary" onClick={() => void api.overlayOpen("points")}>
+        <Button onClick={() => void api.overlayOpen("points")}>
           {t("points.pick")}
         </Button>
       </div>
       <Card
         title={t("points.title")}
-        icon="points"
         aside={
           <Toggle
             label={t("points.title")}

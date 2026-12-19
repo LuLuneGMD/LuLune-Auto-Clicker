@@ -4,7 +4,7 @@ use crate::runner::{self, Origin, RunState};
 use crate::state::{lock, Shared};
 use crate::tray::TrayLabels;
 use crate::views::{self, OverlayMode};
-use crate::{apply, brand};
+use crate::{apply, brand, fit};
 use clicker_core::platform::{Point, Rect};
 use clicker_core::presets;
 use clicker_core::settings::{ClickPoint, Settings, Zone};
@@ -102,6 +102,16 @@ pub fn app_ready(core: Core) {
     if !core.start_hidden.load(Ordering::SeqCst) {
         views::show_main(&core);
     }
+}
+
+/// Sizes the window to its page, in logical pixels. Returns the size it got.
+#[tauri::command]
+pub fn fit_window(core: Core, width: f64, height: f64) -> Res<(f64, f64)> {
+    let sane = |v: f64| v.is_finite() && (100.0..=20_000.0).contains(&v);
+    if !sane(width) || !sane(height) {
+        return Err(format!("invalid window size {width} x {height}"));
+    }
+    Ok(fit::fit_main(&core, width, height))
 }
 
 #[tauri::command]

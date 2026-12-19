@@ -3,7 +3,7 @@
 import { ask, open, save } from "@tauri-apps/plugin-dialog";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Icon, type IconName } from "../components/Icon";
+import { Icon } from "../components/Icon";
 import { KeyCapture } from "../components/KeyCapture";
 import {
   Button,
@@ -45,12 +45,14 @@ type SectionId =
 interface Item {
   /** Labels the search looks at. */
   words: TKey[];
+  /** Column on long pages; full width without one. */
+  column?: 1 | 2;
   render: () => ReactNode;
 }
 
 interface Section {
   id: SectionId;
-  icon: IconName;
+  intro?: TKey;
   items: Item[];
 }
 
@@ -68,7 +70,7 @@ function StatsCard() {
   const st = view.stats;
   const max = Math.max(1, ...view.series.map(([, d]) => d.clicks));
   return (
-    <Card title={t("general.stats")} icon="chart" aside={<Button size="sm" kind="ghost" icon="refresh" onClick={async () => {
+    <Card title={t("general.stats")} aside={<Button size="sm" kind="ghost" onClick={async () => {
       if (await ask(t("common.confirm"), { kind: "warning" })) {
         await api.resetStats();
         await refreshStats();
@@ -112,7 +114,7 @@ function AboutCard() {
   const portable = useApp((s) => s.boot?.paths.portable);
   if (!brand) return null;
   return (
-    <Card title={t("general.about")} icon="info">
+    <Card title={t("general.about")}>
       <div className="about">
         <img src="/logo.svg" alt="" width={44} height={44} />
         <div>
@@ -124,12 +126,12 @@ function AboutCard() {
         </div>
         <span className="grow" />
         {brand.website && (
-          <Button size="sm" icon="globe" kind="ghost" onClick={() => void openUrl(brand.website)}>
+          <Button size="sm" kind="ghost" onClick={() => void openUrl(brand.website)}>
             {t("general.website")}
           </Button>
         )}
         {brand.repository && (
-          <Button size="sm" icon="code" kind="ghost" onClick={() => void openUrl(brand.repository)}>
+          <Button size="sm" kind="ghost" onClick={() => void openUrl(brand.repository)}>
             {t("general.source")}
           </Button>
         )}
@@ -185,7 +187,7 @@ function LookEditor() {
     settings: t("nav.settings"),
   };
   return (
-    <Card title={t("appearance.look")} icon="layers">
+    <Card title={t("appearance.look")}>
       <ToggleField label={t("appearance.perPage")} checked={a.perPageLook} onChange={(v) => set((d) => void (d.appearance.perPageLook = v))} />
       {a.perPageLook && (
         <Field label={t("appearance.page")}>
@@ -200,7 +202,6 @@ function LookEditor() {
           {look.image && <span className="file-name" title={look.image}>{look.image.split(/[\\/]/).pop()}</span>}
           <Button
             size="sm"
-            icon="folder"
             onClick={async () => {
               const path = await open({ multiple: false, filters: [{ name: "Images", extensions: ["png", "jpg", "jpeg", "webp", "gif"] }] });
               if (typeof path === "string") edit((l) => (l.image = path));
@@ -239,11 +240,9 @@ function ProfilesCard() {
   return (
     <Card
       title={t("appearance.profiles")}
-      icon="palette"
       aside={
         <Button
           size="sm"
-          icon="plus"
           disabled={a.profiles.length >= 20}
           onClick={() =>
             set((d) => {
@@ -263,60 +262,61 @@ function ProfilesCard() {
         </Button>
       }
     >
-      {a.profiles.length === 0 && <p className="empty">—</p>}
-      <ul className="profile-list">
-        {a.profiles.map((p, i) => {
-          const edit = (fn: (x: typeof p) => void) => set((d) => {
-            const x = d.appearance.profiles[i];
-            if (x) fn(x);
-          });
-          const active = a.theme === "profile" && a.activeProfile === p.id;
-          return (
-            <li key={p.id || i} className={active ? "active" : ""}>
-              <div className="row-head">
-                <TextInput label={t("common.name")} value={p.name} maxLength={40} onChange={(v) => edit((x) => (x.name = v))} />
-                <Segmented
-                  size="sm"
-                  label={t("appearance.theme")}
-                  value={p.base === "light" ? "light" : "dark"}
-                  options={[
-                    { value: "dark", label: t("appearance.dark") },
-                    { value: "light", label: t("appearance.light") },
-                  ]}
-                  onChange={(v) => edit((x) => (x.base = v))}
-                />
-                <ColorInput label={t("appearance.accent")} value={p.accent} onChange={(v) => edit((x) => (x.accent = v))} />
-                <Button
-                  size="sm"
-                  kind={active ? "primary" : "secondary"}
-                  onClick={() =>
-                    set((d) => {
-                      d.appearance.theme = "profile";
-                      d.appearance.activeProfile = p.id;
-                    })
-                  }
-                >
-                  {t("appearance.useProfile")}
-                </Button>
-                <IconButton
-                  icon="trash"
-                  className="danger"
-                  title={t("common.delete")}
-                  onClick={() => set((d) => void d.appearance.profiles.splice(i, 1))}
-                />
-              </div>
-              <div className="token-grid">
-                {TOKENS.map((k) => (
-                  <label key={k} className="token">
-                    <span>{tokenLabel(k)}</span>
-                    <ColorInput label={tokenLabel(k)} value={p.tokens[k] ?? "#000000"} onChange={(v) => edit((x) => (x.tokens[k] = v))} />
-                  </label>
-                ))}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+      {a.profiles.length > 0 && (
+        <ul className="profile-list">
+          {a.profiles.map((p, i) => {
+            const edit = (fn: (x: typeof p) => void) => set((d) => {
+              const x = d.appearance.profiles[i];
+              if (x) fn(x);
+            });
+            const active = a.theme === "profile" && a.activeProfile === p.id;
+            return (
+              <li key={p.id || i} className={active ? "active" : ""}>
+                <div className="row-head">
+                  <TextInput label={t("common.name")} value={p.name} maxLength={40} onChange={(v) => edit((x) => (x.name = v))} />
+                  <Segmented
+                    size="sm"
+                    label={t("appearance.theme")}
+                    value={p.base === "light" ? "light" : "dark"}
+                    options={[
+                      { value: "dark", label: t("appearance.dark") },
+                      { value: "light", label: t("appearance.light") },
+                    ]}
+                    onChange={(v) => edit((x) => (x.base = v))}
+                  />
+                  <ColorInput label={t("appearance.accent")} value={p.accent} onChange={(v) => edit((x) => (x.accent = v))} />
+                  <Button
+                    size="sm"
+                    kind={active ? "primary" : "secondary"}
+                    onClick={() =>
+                      set((d) => {
+                        d.appearance.theme = "profile";
+                        d.appearance.activeProfile = p.id;
+                      })
+                    }
+                  >
+                    {t("appearance.useProfile")}
+                  </Button>
+                  <IconButton
+                    icon="trash"
+                    className="danger"
+                    title={t("common.delete")}
+                    onClick={() => set((d) => void d.appearance.profiles.splice(i, 1))}
+                  />
+                </div>
+                <div className="token-grid">
+                  {TOKENS.map((k) => (
+                    <label key={k} className="token">
+                      <span>{tokenLabel(k)}</span>
+                      <ColorInput label={tokenLabel(k)} value={p.tokens[k] ?? "#000000"} onChange={(v) => edit((x) => (x.tokens[k] = v))} />
+                    </label>
+                  ))}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </Card>
   );
 }
@@ -357,10 +357,8 @@ function SoundRow({ slot: name, label }: { slot: "start" | "stop" | "click"; lab
       <Toggle label={label} checked={slot.enabled} onChange={(v) => edit((x) => (x.enabled = v))} />
       <span className="sound-name">{label}</span>
       <Select label={t("sounds.source")} value={slot.source} options={options} onChange={(v) => edit((x) => (x.source = v))} />
-      <Button
-        size="sm"
+      <IconButton
         icon="folder"
-        kind="ghost"
         title={t("sounds.custom")}
         onClick={async () => {
           const path = await open({ multiple: false, filters: [{ name: "Audio", extensions: ["wav", "mp3", "ogg", "flac", "m4a"] }] });
@@ -436,7 +434,7 @@ function AppsCard() {
     if (app) add(app);
   });
   return (
-    <Card title={t("settings.apps")} icon="apps" aside={<Toggle label={t("apps.enabled")} checked={f.processFilterEnabled} onChange={(v) => set((d) => void (d.failsafe.processFilterEnabled = v))} />} muted={!f.processFilterEnabled}>
+    <Card title={t("settings.apps")} aside={<Toggle label={t("apps.enabled")} checked={f.processFilterEnabled} onChange={(v) => set((d) => void (d.failsafe.processFilterEnabled = v))} />} muted={!f.processFilterEnabled}>
       <p className="muted small">{t("apps.intro")}</p>
       {caps && !caps.foregroundApp && <p className="notice warning">{t("apps.unavailable")}</p>}
       <Segmented
@@ -450,7 +448,7 @@ function AppsCard() {
       />
       <div className="inline-controls wrap">
         <TextInput value={name} onChange={setName} placeholder={t("apps.placeholder")} onEnter={() => add(name)} maxLength={120} />
-        <Button icon="plus" onClick={() => add(name)}>
+        <Button onClick={() => add(name)}>
           {t("common.add")}
         </Button>
         <Select
@@ -459,7 +457,7 @@ function AppsCard() {
           options={[{ value: "", label: t("apps.running") }, ...running.map((r) => ({ value: r, label: r }))]}
           onChange={(v) => v && add(v)}
         />
-        <Button icon="clock" kind="ghost" disabled={left > 0} onClick={pick}>
+        <Button kind="ghost" disabled={left > 0} onClick={pick}>
           {left > 0 ? t("apps.picking", { n: left }) : t("apps.pick")}
         </Button>
       </div>
@@ -500,17 +498,16 @@ function PresetsCard() {
   };
   const ids = s.presets.map((p) => p.id);
   return (
-    <Card title={t("settings.presets")} icon="layers">
+    <Card>
       <p className="muted small">{t("presets.intro")}</p>
       <div className="inline-controls wrap">
         <TextInput value={name} onChange={setName} placeholder={t("presets.placeholder")} maxLength={40} onEnter={() => name.trim() && void run({ kind: "create", name }).then(() => setName(""))} />
-        <Button icon="plus" kind="primary" disabled={!name.trim()} onClick={() => void run({ kind: "create", name }).then(() => setName(""))}>
+        <Button disabled={!name.trim()} onClick={() => void run({ kind: "create", name }).then(() => setName(""))}>
           {t("presets.create")}
         </Button>
         <span className="grow" />
         <Button
           size="sm"
-          icon="upload"
           kind="ghost"
           disabled={s.presets.length === 0}
           onClick={async () => {
@@ -522,7 +519,6 @@ function PresetsCard() {
         </Button>
         <Button
           size="sm"
-          icon="download"
           kind="ghost"
           onClick={async () => {
             const path = await open({ multiple: false, filters: [{ name: "JSON", extensions: ["json"] }] });
@@ -591,17 +587,16 @@ function PermissionsCard() {
   if (!caps || (caps.os !== "macos" && caps.backend !== "wayland")) return null;
   const missing = caps.missingPermissions;
   return (
-    <Card title={t("maintenance.permissions")} icon="shield">
+    <Card title={t("maintenance.permissions")}>
       {missing.length === 0 ? <p className="muted small">{t("maintenance.allGranted")}</p> : null}
       <div className="inline-controls wrap">
         {missing.length > 0 && (
-          <Button kind="primary" icon="shield" onClick={() => store.set({ showPermissions: true })}>
+          <Button kind="primary" onClick={() => store.set({ showPermissions: true })}>
             {t("perm.open")}
           </Button>
         )}
         {caps.backend === "wayland" && (
           <Button
-            icon="wrench"
             onClick={async () => {
               try {
                 await api.installInputRule();
@@ -615,7 +610,7 @@ function PermissionsCard() {
             {t("maintenance.installRule")}
           </Button>
         )}
-        <Button icon="refresh" kind="ghost" onClick={async () => store.set({ capabilities: await api.refreshCapabilities(), listenerError: await api.retryListener() })}>
+        <Button kind="ghost" onClick={async () => store.set({ capabilities: await api.refreshCapabilities(), listenerError: await api.retryListener() })}>
           {t("perm.check")}
         </Button>
       </div>
@@ -634,7 +629,7 @@ function LiveMeter() {
   const measured = run.running ? (run.elapsed > 0.3 ? run.clicks / run.elapsed : 0) : (last?.cps ?? 0);
   const error = requested > 0 && measured > 0 ? ((measured - requested) / requested) * 100 : null;
   return (
-    <Card title={t("dev.live")} icon="chart">
+    <Card title={t("dev.live")}>
       <div className="stat-tiles">
         <div className="tile">
           <span className="tile-value">{formatNumber(lang, requested, 2)}</span>
@@ -662,7 +657,7 @@ function BenchmarkCard() {
   const [results, setResults] = useState<BenchResult[]>([]);
   const us = (v: number | null) => (v === null ? "—" : `${formatNumber(lang, v)} µs`);
   return (
-    <Card title={t("dev.benchmark")} icon="clock">
+    <Card title={t("dev.benchmark")}>
       <p className="muted small">{t("dev.benchmarkHint")}</p>
       <div className="inline-controls wrap">
         <Select
@@ -682,8 +677,6 @@ function BenchmarkCard() {
           <span>{t("dev.randomized")}</span>
         </label>
         <Button
-          kind="primary"
-          icon="play"
           disabled={busy}
           onClick={async () => {
             setBusy(true);
@@ -739,7 +732,7 @@ function SystemCard() {
   const boot = useApp((s) => s.boot);
   if (!caps || !boot) return null;
   return (
-    <Card title={t("dev.system")} icon="code">
+    <Card title={t("dev.system")}>
       <dl className="facts">
         <dt>{t("dev.backend")}</dt>
         <dd>
@@ -768,6 +761,29 @@ function SystemCard() {
 
 // -- sections ----------------------------------------------------------------
 
+const renderItem = (item: Item, i: number) => (
+  <div key={i} className="settings-item">
+    {item.render()}
+  </div>
+);
+
+/** Full-width items, then the two columns, then what follows them. */
+function Arranged({ items }: { items: Item[] }) {
+  const first = items.findIndex((item) => item.column);
+  if (first < 0) return <>{items.map(renderItem)}</>;
+  return (
+    <>
+      {items.slice(0, first).map(renderItem)}
+      <div className="paired">
+        {[1, 2].map((n) => (
+          <div key={n}>{items.filter((item) => item.column === n).map(renderItem)}</div>
+        ))}
+      </div>
+      {items.slice(first).filter((item) => !item.column).map(renderItem)}
+    </>
+  );
+}
+
 function useSections(): Section[] {
   const { t } = useLocale();
   const s = useSettings();
@@ -787,7 +803,6 @@ function useSections(): Section[] {
   return [
     {
       id: "general",
-      icon: "settings",
       items: [
         {
           words: ["general.language"],
@@ -815,7 +830,6 @@ function useSections(): Section[] {
     },
     {
       id: "behavior",
-      icon: "wrench",
       items: [
         toggle("behavior.alwaysOnTop", (x) => x.behavior.alwaysOnTop, (d, v) => (d.behavior.alwaysOnTop = v)),
         toggle("behavior.minimizeToTray", (x) => x.behavior.minimizeToTray, (d, v) => (d.behavior.minimizeToTray = v)),
@@ -824,10 +838,10 @@ function useSections(): Section[] {
         toggle("behavior.showStopReason", (x) => x.behavior.showStopReason, (d, v) => (d.behavior.showStopReason = v)),
         toggle("behavior.stopOverlay", (x) => x.behavior.stopOverlay, (d, v) => (d.behavior.stopOverlay = v)),
         {
-          words: ["nav.advanced"],
+          words: ["behavior.advancedPages"],
           render: () => (
             <ToggleField
-              label={`${t("nav.advanced")} · ${t("nav.zones")} · ${t("nav.points")}`}
+              label={t("behavior.advancedPages")}
               checked={b.advancedEnabled}
               onChange={(v) => set((d) => void (d.behavior.advancedEnabled = v))}
             />
@@ -844,9 +858,9 @@ function useSections(): Section[] {
     },
     {
       id: "appearance",
-      icon: "palette",
       items: [
         {
+          column: 1,
           words: ["appearance.theme", "appearance.dark", "appearance.light"],
           render: () => (
             <Field label={t("appearance.theme")}>
@@ -870,8 +884,9 @@ function useSections(): Section[] {
             </Field>
           ),
         },
-        { words: ["appearance.accent"], render: () => <Field label={t("appearance.accent")} inline={false}><AccentPicker /></Field> },
+        { column: 1, words: ["appearance.accent"], render: () => <Field label={t("appearance.accent")} inline={false}><AccentPicker /></Field> },
         {
+          column: 1,
           words: ["appearance.radius"],
           render: () => (
             <Field label={t("appearance.radius")}>
@@ -880,6 +895,7 @@ function useSections(): Section[] {
           ),
         },
         {
+          column: 1,
           words: ["appearance.uiScale"],
           render: () => (
             <Field label={t("appearance.uiScale")}>
@@ -888,6 +904,7 @@ function useSections(): Section[] {
           ),
         },
         {
+          column: 1,
           words: ["appearance.font", "appearance.titleFont"],
           render: () => (
             <>
@@ -920,11 +937,12 @@ function useSections(): Section[] {
             </>
           ),
         },
-        { words: ["appearance.look", "appearance.image", "appearance.windowOpacity", "appearance.perPage"], render: () => <LookEditor /> },
+        { column: 2, words: ["appearance.look", "appearance.image", "appearance.windowOpacity", "appearance.perPage"], render: () => <LookEditor /> },
         {
+          column: 2,
           words: ["appearance.effects", "appearance.snow", "appearance.reduceMotion", "appearance.tintIcon"],
           render: () => (
-            <Card title={t("appearance.effects")} icon="layers">
+            <Card title={t("appearance.effects")}>
               <ToggleField label={t("appearance.snow")} checked={a.snow} onChange={(v) => set((d) => void (d.appearance.snow = v))} />
               {a.snow && (
                 <>
@@ -940,9 +958,10 @@ function useSections(): Section[] {
           ),
         },
         {
+          column: 1,
           words: ["appearance.statusBar"],
           render: () => (
-            <Card title={t("appearance.statusBar")} icon="info" aside={<Toggle label={t("appearance.statusBar")} checked={a.statusBar.enabled} onChange={(v) => set((d) => void (d.appearance.statusBar.enabled = v))} />} muted={!a.statusBar.enabled}>
+            <Card title={t("appearance.statusBar")} aside={<Toggle label={t("appearance.statusBar")} checked={a.statusBar.enabled} onChange={(v) => set((d) => void (d.appearance.statusBar.enabled = v))} />} muted={!a.statusBar.enabled}>
               {(["showSound", "showPreset", "showScale", "showVersion"] as const).map((k) => (
                 <ToggleField key={k} label={t(`appearance.${k}`)} checked={a.statusBar[k]} onChange={(v) => set((d) => void (d.appearance.statusBar[k] = v))} />
               ))}
@@ -954,14 +973,14 @@ function useSections(): Section[] {
     },
     {
       id: "indicator",
-      icon: "eye",
       items: [
         toggle("indicator.enabled", (x) => x.indicator.enabled, (d, v) => (d.indicator.enabled = v)),
         { words: ["indicator.preview"], render: () => <IndicatorPreview /> },
         {
+          column: 1,
           words: ["indicator.position", "indicator.corner", "indicator.offsetX", "indicator.offsetY"],
           render: () => (
-            <Card title={t("indicator.position")} icon="crosshair" muted={!i.enabled}>
+            <Card title={t("indicator.position")} muted={!i.enabled}>
               <Field label={t("indicator.corner")}>
                 <Select
                   label={t("indicator.corner")}
@@ -988,9 +1007,10 @@ function useSections(): Section[] {
           ),
         },
         {
+          column: 2,
           words: ["indicator.style", "indicator.color", "indicator.background", "indicator.flash", "indicator.countdown"],
           render: () => (
-            <Card title={t("indicator.style")} icon="palette" muted={!i.enabled}>
+            <Card title={t("indicator.style")} muted={!i.enabled}>
               <Field label={t("indicator.color")}>
                 <div className="inline-controls">
                   <Select
@@ -1054,7 +1074,6 @@ function useSections(): Section[] {
     },
     {
       id: "sounds",
-      icon: "soundOn",
       items: [
         toggle("sounds.muted", (x) => x.sounds.muted, (d, v) => (d.sounds.muted = v)),
         {
@@ -1080,11 +1099,11 @@ function useSections(): Section[] {
     },
     {
       id: "keybinds",
-      icon: "keyboard",
+      intro: "keybinds.intro",
       items: [
-        { words: ["keybinds.intro"], render: () => <p className="muted small">{t("keybinds.intro")}</p> },
         ...KEYBIND_KEYS.map(
-          (k): Item => ({
+          (k, n): Item => ({
+            column: n < KEYBIND_KEYS.length / 2 ? 1 : 2,
             words: [`keybinds.${k}` as TKey],
             render: () => (
               <Field label={t(`keybinds.${k}` as TKey)}>
@@ -1095,20 +1114,18 @@ function useSections(): Section[] {
         ),
       ],
     },
-    { id: "apps", icon: "apps", items: [{ words: ["settings.apps", "apps.whitelist", "apps.blacklist"], render: () => <AppsCard /> }] },
-    { id: "presets", icon: "layers", items: [{ words: ["settings.presets", "presets.create"], render: () => <PresetsCard /> }] },
+    { id: "apps", items: [{ words: ["settings.apps", "apps.whitelist", "apps.blacklist"], render: () => <AppsCard /> }] },
+    { id: "presets", items: [{ words: ["settings.presets", "presets.create"], render: () => <PresetsCard /> }] },
     {
       id: "maintenance",
-      icon: "folder",
       items: [
         { words: ["maintenance.permissions", "maintenance.installRule"], render: () => <PermissionsCard /> },
         {
           words: ["maintenance.settings", "maintenance.export", "maintenance.import", "maintenance.reset"],
           render: () => (
-            <Card title={t("maintenance.settings")} icon="download">
+            <Card title={t("maintenance.settings")}>
               <div className="inline-controls wrap">
                 <Button
-                  icon="upload"
                   onClick={async () => {
                     const path = await save({ defaultPath: "settings.json", filters: [{ name: "JSON", extensions: ["json"] }] });
                     if (path) {
@@ -1120,7 +1137,6 @@ function useSections(): Section[] {
                   {t("maintenance.export")}
                 </Button>
                 <Button
-                  icon="download"
                   onClick={async () => {
                     const path = await open({ multiple: false, filters: [{ name: "JSON", extensions: ["json"] }] });
                     if (typeof path !== "string") return;
@@ -1135,7 +1151,6 @@ function useSections(): Section[] {
                   {t("maintenance.import")}
                 </Button>
                 <Button
-                  icon="refresh"
                   kind="danger"
                   onClick={async () => {
                     if (await ask(t("maintenance.resetConfirm"), { kind: "warning" })) adoptSettings(await api.resetSettings());
@@ -1150,12 +1165,12 @@ function useSections(): Section[] {
         {
           words: ["maintenance.folders", "maintenance.openConfig", "maintenance.openLogs"],
           render: () => (
-            <Card title={t("maintenance.folders")} icon="folder">
+            <Card title={t("maintenance.folders")}>
               <div className="inline-controls wrap">
-                <Button icon="folder" onClick={() => void api.openFolder("config")}>
+                <Button onClick={() => void api.openFolder("config")}>
                   {t("maintenance.openConfig")}
                 </Button>
-                <Button icon="folder" onClick={() => void api.openFolder("logs")}>
+                <Button onClick={() => void api.openFolder("logs")}>
                   {t("maintenance.openLogs")}
                 </Button>
               </div>
@@ -1166,7 +1181,6 @@ function useSections(): Section[] {
     },
     {
       id: "developer",
-      icon: "code",
       items: [
         { words: ["dev.live", "dev.measured"], render: () => <LiveMeter /> },
         { words: ["dev.benchmark"], render: () => <BenchmarkCard /> },
@@ -1195,30 +1209,7 @@ export function SettingsPage() {
       .filter((m) => m.items.length > 0);
   }, [q, sections, t]);
 
-  const body = matches ? (
-    matches.length === 0 ? (
-      <p className="empty">{t("settings.noResults", { query })}</p>
-    ) : (
-      matches.map(({ section, items }) => (
-        <div key={section.id} className="search-group">
-          <h4>{t(`settings.${section.id}` as TKey)}</h4>
-          {items.map((item, i) => (
-            <div key={i} className="settings-item">
-              {item.render()}
-            </div>
-          ))}
-        </div>
-      ))
-    )
-  ) : (
-    sections
-      .find((s) => s.id === current)
-      ?.items.map((item, i) => (
-        <div key={i} className="settings-item">
-          {item.render()}
-        </div>
-      ))
-  );
+  const section = sections.find((s) => s.id === current);
 
   return (
     <div className="settings">
@@ -1238,15 +1229,31 @@ export function SettingsPage() {
                 setCurrent(s.id);
               }}
             >
-              <Icon name={s.icon} size={16} />
-              <span>{t(`settings.${s.id}` as TKey)}</span>
+              {t(`settings.${s.id}` as TKey)}
             </button>
           ))}
         </nav>
       </aside>
-      <div className="settings-body page-scroll" key={q ? "search" : current}>
-        {!q && <h2 className="settings-title">{t(`settings.${current}` as TKey)}</h2>}
-        {body}
+      <div className="settings-body page-body" key={q ? "search" : current}>
+        {matches ? (
+          <div className="settings-results">
+            {matches.length === 0 && <p className="empty">{t("settings.noResults", { query })}</p>}
+            {matches.map((m) => (
+              <div key={m.section.id} className="search-group">
+                <h4>{t(`settings.${m.section.id}` as TKey)}</h4>
+                {m.items.map(renderItem)}
+              </div>
+            ))}
+          </div>
+        ) : (
+          section && (
+            <>
+              <h2 className="settings-title">{t(`settings.${section.id}` as TKey)}</h2>
+              {section.intro && <p className="muted">{t(section.intro)}</p>}
+              <Arranged items={section.items} />
+            </>
+          )
+        )}
       </div>
     </div>
   );

@@ -8,17 +8,10 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: (cmd: string, args?: unknown) =
 vi.mock("@tauri-apps/api/event", () => ({ listen: async () => () => undefined }));
 vi.mock("@tauri-apps/api/window", () => ({
   getCurrentWindow: () => ({
-    setSize: async () => undefined,
     minimize: async () => undefined,
     startDragging: async () => undefined,
     setFocus: async () => undefined,
   }),
-  LogicalSize: class {
-    constructor(
-      public width: number,
-      public height: number,
-    ) {}
-  },
 }));
 vi.mock("@tauri-apps/plugin-dialog", () => ({ open: async () => null, save: async () => null, ask: async () => false, message: async () => undefined }));
 vi.mock("@tauri-apps/plugin-opener", () => ({ openUrl: async () => undefined }));

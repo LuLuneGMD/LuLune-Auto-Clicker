@@ -25,16 +25,13 @@ export function Welcome() {
         <p className="muted">{t("welcome.text")}</p>
         <ol className="steps">
           <li>
-            <Icon name="keyboard" size={18} />
-            <span>{t("welcome.step1", { key: key(settings.hotkeys.hotkey) || "—" })}</span>
+            {t("welcome.step1", { key: key(settings.hotkeys.hotkey) || "—" })}
           </li>
           <li>
-            <Icon name="shield" size={18} />
-            <span>{t("welcome.step2")}</span>
+            {t("welcome.step2")}
           </li>
           <li>
-            <Icon name="advanced" size={18} />
-            <span>{t("welcome.step3")}</span>
+            {t("welcome.step3")}
           </li>
         </ol>
         <Button kind="primary" onClick={finish}>
@@ -85,7 +82,6 @@ export function PermissionHelp() {
   return (
     <div className="screen" role="dialog" aria-modal="true" aria-labelledby="perm-title">
       <div className="screen-card permissions">
-        <Icon name="shield" size={34} className="screen-icon" />
         <h2 id="perm-title">{t("perm.title", { name })}</h2>
         <p className="muted">{t("perm.text")}</p>
         <ul className="perm-list">
@@ -130,7 +126,7 @@ export function PermissionHelp() {
           <Button kind="ghost" onClick={() => store.set({ showPermissions: false })}>
             {t("perm.later")}
           </Button>
-          <Button icon="refresh" onClick={() => void check()}>
+          <Button onClick={() => void check()}>
             {t("perm.check")}
           </Button>
         </div>
@@ -202,7 +198,6 @@ export function UpdateBanner() {
   if (!update || hidden) return null;
   return (
     <div className="update-banner" role="status">
-      <Icon name="download" size={16} />
       <span className="grow">{t("update.available", { name, version: update.version })}</span>
       {progress === null ? (
         <>

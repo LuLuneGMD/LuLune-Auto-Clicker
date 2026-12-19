@@ -4,6 +4,7 @@
 mod apply;
 pub mod brand;
 mod commands;
+mod fit;
 mod icon;
 mod input;
 mod logging;
@@ -13,6 +14,7 @@ mod store;
 mod tray;
 mod views;
 
+use clicker_core::platform::Point;
 use clicker_core::StopReason;
 use clicker_platform::paths::{slug, AppPaths};
 use clicker_platform::Platform;
@@ -150,6 +152,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::get_bootstrap,
             commands::app_ready,
+            commands::fit_window,
             commands::set_settings,
             commands::reset_settings,
             commands::export_settings,
@@ -229,6 +232,7 @@ pub fn run() {
                 recovered: report.recovered,
                 start_hidden: AtomicBool::new(start_hidden),
                 ui_ready: AtomicBool::new(false),
+                home: Default::default(),
             });
             app.manage(core.clone());
 
@@ -271,7 +275,7 @@ pub fn run() {
                 WindowEvent::Moved(position) => {
                     views::update_main_rect(&core);
                     if window.is_visible().unwrap_or(false) && !window.is_minimized().unwrap_or(false) {
-                        let (x, y) = (position.x, position.y);
+                        let Point { x, y } = core.home.of(Point { x: position.x, y: position.y });
                         core.store.update_settings(|s| {
                             s.behavior.window_position.x = x;
                             s.behavior.window_position.y = y;

@@ -32,7 +32,6 @@ export function Toggle({
 export interface Choice<V extends string> {
   value: V;
   label: string;
-  icon?: IconName;
 }
 
 export function Segmented<V extends string>({
@@ -70,8 +69,7 @@ export function Segmented<V extends string>({
           className={o.value === value ? "active" : ""}
           onClick={() => onChange(o.value)}
         >
-          {o.icon && <Icon name={o.icon} size={15} />}
-          <span>{o.label}</span>
+          {o.label}
         </button>
       ))}
     </div>
@@ -224,16 +222,14 @@ export function Select<V extends string>({
 export function Button({
   children,
   onClick,
-  icon,
   kind = "secondary",
   disabled,
   title,
   size = "md",
   type = "button",
 }: {
-  children?: ReactNode;
+  children: ReactNode;
   onClick?: () => void;
-  icon?: IconName;
   kind?: "primary" | "secondary" | "ghost" | "danger";
   disabled?: boolean;
   title?: string;
@@ -241,9 +237,8 @@ export function Button({
   type?: "button" | "submit";
 }) {
   return (
-    <button type={type} className={`btn ${kind} ${size}`} onClick={onClick} disabled={disabled} title={title} aria-label={children ? undefined : title}>
-      {icon && <Icon name={icon} size={size === "sm" ? 15 : 17} />}
-      {children && <span>{children}</span>}
+    <button type={type} className={`btn ${kind} ${size}`} onClick={onClick} disabled={disabled} title={title}>
+      {children}
     </button>
   );
 }
@@ -272,14 +267,12 @@ export function IconButton({
 
 export function Card({
   title,
-  icon,
   children,
   aside,
   className = "",
   muted,
 }: {
   title?: string;
-  icon?: IconName;
   children: ReactNode;
   aside?: ReactNode;
   className?: string;
@@ -289,7 +282,6 @@ export function Card({
     <section className={`card ${className}${muted ? " muted" : ""}`}>
       {(title || aside) && (
         <header>
-          {icon && <Icon name={icon} size={16} />}
           {title && <h3>{title}</h3>}
           {aside && <div className="aside">{aside}</div>}
         </header>

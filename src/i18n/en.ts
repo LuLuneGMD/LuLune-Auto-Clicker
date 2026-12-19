@@ -92,6 +92,7 @@ export const en = {
   "speed.extendedHint": "Above 500 cps many apps and games drop clicks.",
 
   "input.title": "Click",
+  "input.button": "Button",
   "input.mouse": "Mouse",
   "input.keyboard": "Keyboard",
   "input.left": "Left",
@@ -230,6 +231,7 @@ export const en = {
   "behavior.feedback": "Feedback",
   "behavior.showStopReason": "Show why a run stopped",
   "behavior.stopOverlay": "Preview safety areas on screen after changes",
+  "behavior.advancedPages": "Show the Advanced, Zones and Click points pages",
   "behavior.privacy": "System",
   "behavior.hideFromCapture": "Hide the app from screen capture and recordings",
   "behavior.elevationNotice": "Warn when the target app runs as administrator",

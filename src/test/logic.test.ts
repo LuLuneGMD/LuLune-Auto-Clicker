@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { DIALOG_SIZE, PAGE_SIZE, stopMessage, windowSize } from "../App";
+import { stopMessage } from "../App";
 import { makeT } from "../i18n";
+import { DIALOG_SIZE, windowSize } from "../lib/fit";
 import { cyclesPerSecond } from "../panels/Clicker";
 import type { StopReason } from "../lib/types";
 import { indicatorColor, remainingText } from "../views/Indicator";
@@ -105,21 +106,14 @@ describe("indicator", () => {
 });
 
 describe("window sizes", () => {
-  it("fit the content of each page", () => {
-    for (const [w, h] of Object.values(PAGE_SIZE)) {
-      expect(w).toBeGreaterThanOrEqual(700);
-      expect(h).toBeGreaterThanOrEqual(150);
-    }
+  it("add the bars around the content of the page", () => {
+    expect(windowSize(940, 300, false, 0, false)).toEqual([940, 340]);
+    expect(windowSize(940, 300, true, 0, false)).toEqual([940, 370]);
+    expect(windowSize(940, 300, true, 41, false)).toEqual([940, 411]);
   });
 
-  it("grow while a full-window screen is open", () => {
-    expect(windowSize("simple", true, false)[1]).toBeLessThan(DIALOG_SIZE[1]);
-    expect(windowSize("simple", true, true)).toEqual([Math.max(PAGE_SIZE.simple[0], DIALOG_SIZE[0]), DIALOG_SIZE[1]]);
-    expect(windowSize("settings", false, true)).toEqual(PAGE_SIZE.settings);
-  });
-
-  it("grow by the height of the update banner", () => {
-    const [w, h] = windowSize("simple", true, false);
-    expect(windowSize("simple", true, false, 41)).toEqual([w, h + 41]);
+  it("leave room for a full-window screen", () => {
+    expect(windowSize(600, 90, true, 0, true)).toEqual(DIALOG_SIZE);
+    expect(windowSize(940, 600, true, 0, true)).toEqual([940, 670]);
   });
 });

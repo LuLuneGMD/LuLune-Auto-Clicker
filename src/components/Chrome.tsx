@@ -5,14 +5,9 @@ import { formatNumber } from "../i18n";
 import { useLocale } from "../lib/locale";
 import { dismissToast, store, updateSettings, useApp, useSettings } from "../lib/store";
 import type { Page } from "../lib/types";
-import { Icon, type IconName } from "./Icon";
+import { Icon } from "./Icon";
 
-const NAV: { page: Page; icon: IconName; key: "nav.simple" | "nav.advanced" | "nav.zones" | "nav.points" }[] = [
-  { page: "simple", icon: "simple", key: "nav.simple" },
-  { page: "advanced", icon: "advanced", key: "nav.advanced" },
-  { page: "zones", icon: "zones", key: "nav.zones" },
-  { page: "points", icon: "points", key: "nav.points" },
-];
+const TABS: Page[] = ["simple", "advanced", "zones", "points", "settings"];
 
 export function goTo(page: Page) {
   store.set({ page });
@@ -34,38 +29,18 @@ export function TitleBar() {
   const advanced = settings.behavior.advancedEnabled;
 
   return (
-    <header className="titlebar" data-tauri-drag-region>
-      <nav className="nav" aria-label="Pages">
-        {NAV.filter((n) => advanced || n.page === "simple").map((n) => (
-          <button
-            key={n.page}
-            type="button"
-            className={`nav-btn${page === n.page ? " active" : ""}`}
-            title={t(n.key)}
-            aria-label={t(n.key)}
-            aria-current={page === n.page ? "page" : undefined}
-            onClick={() => goTo(n.page)}
-          >
-            <Icon name={n.icon} size={17} />
+    <header className={`titlebar${running ? (paused ? " paused" : " running") : ""}`} data-tauri-drag-region>
+      <span className="app-name" data-tauri-drag-region>
+        {name}
+      </span>
+      <nav className="tabs">
+        {TABS.filter((p) => advanced || p === "simple" || p === "settings").map((p) => (
+          <button key={p} type="button" className="tab" aria-current={page === p ? "page" : undefined} onClick={() => goTo(p)}>
+            {t(`nav.${p}`)}
           </button>
         ))}
-        <span className="nav-sep" />
-        <button
-          type="button"
-          className={`nav-btn${page === "settings" ? " active" : ""}`}
-          title={t("nav.settings")}
-          aria-label={t("nav.settings")}
-          onClick={() => goTo("settings")}
-        >
-          <Icon name="settings" size={17} />
-        </button>
       </nav>
-      <div className="title" data-tauri-drag-region>
-        <span className={`run-dot${running ? (paused ? " paused" : " on") : ""}`} aria-hidden="true" />
-        <span className="app-name" data-tauri-drag-region>
-          {name}
-        </span>
-      </div>
+      <span className="grow" data-tauri-drag-region />
       <div className="window-buttons">
         <button
           type="button"
@@ -88,7 +63,6 @@ export function TitleBar() {
           <Icon name="close" size={16} />
         </button>
       </div>
-      <div className={`accent-line${running ? " running" : ""}`} aria-hidden="true" />
     </header>
   );
 }
@@ -142,9 +116,8 @@ export function StatusBar() {
         </button>
       )}
       {bar.showPreset && (
-        <button type="button" className="status-chip" onClick={() => store.set({ page: "settings" })} title={t("settings.presets")}>
-          <Icon name="layers" size={13} />
-          <span>{preset?.name ?? t("status.noPreset")}</span>
+        <button type="button" className="status-preset" onClick={() => store.set({ page: "settings" })} title={t("settings.presets")}>
+          {preset?.name ?? t("status.noPreset")}
         </button>
       )}
       <span className={`status-text${run.running ? " live" : ""}`}>{status}</span>

@@ -77,9 +77,19 @@ size_of() {
   echo "window $1: ${width}x${height} at $x,$y"
 }
 
-if [ "$(uname -s)" != Darwin ]; then
-  xdotool search --onlyvisible --name "^$name\$" > /dev/null || fail "no visible window"
+# page_size <width> <least height> <most height>: the window has the size of its page.
+page_size() {
+  size_of "$name"
+  [ "$width" -eq "$1" ] && [ "$height" -ge "$2" ] && [ "$height" -le "$3" ] || fail "expected $1 by $2 to $3"
+}
 
+[ "$(uname -s)" = Darwin ] || page_size 1100 600 700
+# A low page, so that the clicks below land outside the window.
+"$exe" --page simple
+sleep 2
+
+if [ "$(uname -s)" != Darwin ]; then
+  page_size 940 150 200
   # Away from the window and from the corner and edge safety stops.
   xdotool mousemove 120 400
   xinput test-xi2 --root > "$out/events.txt" 2>&1 &
@@ -139,8 +149,7 @@ if [ "$(uname -s)" != Darwin ]; then
   "$exe" --page zones
   sleep 2
   open_drawing() {
-    size_of "$name"
-    [ "$width" -eq 780 ] && [ "$height" -eq 570 ] || fail "the zones page has the wrong size"
+    page_size 940 280 350
     xdotool mousemove $((x + width - 81)) $((y + 78)) click 1
     sleep 3
   }
@@ -175,11 +184,13 @@ fi
 
 if [ "$(uname -s)" != Darwin ]; then
   # The window must get smaller again for the simple page.
+  "$exe" --page points
+  sleep 2
+  shot 7-points
   "$exe" --page simple
   sleep 2
-  size_of "$name"
   shot 6-simple
-  [ "$width" -eq 790 ] && [ "$height" -le 200 ] || fail "the simple page has the wrong size"
+  page_size 940 150 200
 fi
 
 # A second launch must reach the running copy and change its page.

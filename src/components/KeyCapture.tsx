@@ -135,8 +135,7 @@ export function KeyCapture({
         title={capturing ? t("hotkey.captureHint") : label}
         onClick={() => setCapturing((c) => !c)}
       >
-        <Icon name={value && !capturing ? "keyboard" : "crosshair"} size={15} />
-        <span>{shown}</span>
+        {shown}
       </button>
       {value && !capturing && (
         <button type="button" className="key-clear" title={t("common.clear")} aria-label={t("common.clear")} onClick={() => onChange("")}>
