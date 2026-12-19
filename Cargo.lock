@@ -456,6 +456,7 @@ version = "3.0.0"
 dependencies = [
  "clicker-core",
  "clicker-platform",
+ "gtk",
  "log",
  "png",
  "serde",

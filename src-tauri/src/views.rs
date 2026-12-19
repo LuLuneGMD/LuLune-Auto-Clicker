@@ -48,6 +48,17 @@ pub fn update_main_rect(core: &Shared) {
     *lock(&core.input.main_rect) = rect;
 }
 
+/// GTK never makes a fixed-size window smaller than its default size, which
+/// would leave the simple page as tall as the window was created.
+#[cfg(target_os = "linux")]
+pub fn let_main_shrink(window: &WebviewWindow) {
+    use gtk::prelude::GtkWindowExt;
+    match window.gtk_window() {
+        Ok(w) => w.set_default_size(-1, -1),
+        Err(e) => log::warn!("the window keeps its first height: {e}"),
+    }
+}
+
 /// Gives a window the keyboard.
 fn focus(window: &WebviewWindow) {
     if !cfg!(target_os = "linux") {

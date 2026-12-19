@@ -26,6 +26,8 @@ export interface State {
   toasts: Toast[];
   lastStop: Stopped | null;
   showPermissions: boolean;
+  /** Height the update banner takes, in CSS pixels; 0 while there is none. */
+  bannerHeight: number;
 }
 
 const IDLE: RunState = { running: false, origin: null, zone: null, clicks: 0, elapsed: 0, paused: false, point: null };
@@ -63,6 +65,7 @@ export const store = createStore<State>({
   toasts: [],
   lastStop: null,
   showPermissions: false,
+  bannerHeight: 0,
 });
 
 export function useApp<T>(selector: (s: State) => T): T {

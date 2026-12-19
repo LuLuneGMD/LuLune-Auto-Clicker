@@ -172,6 +172,15 @@ if [ "$(uname -s)" != Darwin ]; then
   ' "$config/settings.json" || fail "the drawn zone was not saved as drawn"
 fi
 
+if [ "$(uname -s)" != Darwin ]; then
+  # The window must get smaller again for the simple page.
+  "$exe" --page simple
+  sleep 2
+  size_of "$name"
+  shot 6-simple
+  [ "$height" -le 200 ] || fail "the simple page is too tall"
+fi
+
 # A second launch must reach the running copy and change its page.
 "$exe" --page settings
 sleep 3

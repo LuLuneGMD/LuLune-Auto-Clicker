@@ -145,6 +145,10 @@ interface PendingUpdate {
   install: (progress: (pct: number) => void) => Promise<void>;
 }
 
+/** Must match .update-banner and .update-notes in app.css. */
+export const BANNER_HEIGHT = 41;
+const NOTES_HEIGHT = 152;
+
 export function UpdateBanner() {
   const { t } = useLocale();
   const enabled = useApp((s) => !!s.boot?.brand.updater);
@@ -190,6 +194,10 @@ export function UpdateBanner() {
       clearTimeout(id);
     };
   }, [enabled, check]);
+
+  // The window grows by as much, so the banner never covers the page.
+  const height = !update || hidden ? 0 : BANNER_HEIGHT + (notes ? NOTES_HEIGHT : 0);
+  useEffect(() => store.set({ bannerHeight: height }), [height]);
 
   if (!update || hidden) return null;
   return (

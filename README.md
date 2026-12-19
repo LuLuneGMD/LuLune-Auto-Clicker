@@ -80,7 +80,7 @@ If the build is not signed with an Apple Developer ID, macOS blocks the first la
   | 1000 cps | 999.963 | 0.004% | 0.22 ms | 1.2% |
 
   *One Windows 11 PC, 10 s per speed, fixed interval. This measures the real scheduler and timer without sending clicks: a game or an app may handle fewer. With 35% randomness, the average stays within 0.3% over 10 s. On shared GitHub test machines, the worst error was 0.0034% on Linux and 0.14% on macOS (3 s per speed).*
-- **Quiet when idle.** About 0.4% of one core when nothing is clicking (measured on Windows 11 with the window open and the snow effect off). No allocation in the click loop, at most 10 interface updates per second, and the mouse is only watched when a hotkey uses one of its buttons. The installer is 3 MB.
+- **Quiet when idle.** About 0.4% of one core when nothing is clicking (measured on Windows 11 with the window open and the snow effect off). No allocation in the click loop, at most 10 interface updates per second, and the mouse is only watched when a hotkey uses one of its buttons. The installer is 4 MB.
 - **Memory: no miracle.** The Rust program itself uses about 6 MB, but the Windows web engine (WebView2) that draws the interface brings the total to about 200 MB of private memory.
 - **Pause and start zones** on top of stop zones, drawn directly on the screen.
 - **Click points** with their own click count and spread, captured at the cursor with a countdown.

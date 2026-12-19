@@ -117,4 +117,9 @@ describe("window sizes", () => {
     expect(windowSize("simple", true, true)).toEqual([Math.max(PAGE_SIZE.simple[0], DIALOG_SIZE[0]), DIALOG_SIZE[1]]);
     expect(windowSize("settings", false, true)).toEqual(PAGE_SIZE.settings);
   });
+
+  it("grow by the height of the update banner", () => {
+    const [w, h] = windowSize("simple", true, false);
+    expect(windowSize("simple", true, false, 41)).toEqual([w, h + 41]);
+  });
 });

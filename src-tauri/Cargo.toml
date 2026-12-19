@@ -28,6 +28,10 @@ serde.workspace = true
 serde_json.workspace = true
 log.workspace = true
 
+[target.'cfg(target_os = "linux")'.dependencies]
+# The same version as Tauri's: one window setting has no Tauri equivalent.
+gtk = "0.19"
+
 [target.'cfg(target_os = "macos")'.dependencies]
 # The tinted Dock icon is handed to AppKit as PNG data.
 png = "0.18"

@@ -186,6 +186,10 @@ pub fn run() {
             commands::install_input_rule,
         ])
         .setup(move |app| {
+            #[cfg(target_os = "linux")]
+            if let Some(window) = app.get_webview_window(views::MAIN) {
+                views::let_main_shrink(&window);
+            }
             let platform = match Platform::new() {
                 Ok(p) => p,
                 Err(e) => {

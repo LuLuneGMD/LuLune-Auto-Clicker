@@ -112,9 +112,9 @@ function useBackendEvents() {
 /** Room a full-window screen (welcome, permissions) needs on a small page. */
 export const DIALOG_SIZE: [number, number] = [720, 500];
 
-export function windowSize(page: Page, statusBar: boolean, dialog: boolean): [number, number] {
+export function windowSize(page: Page, statusBar: boolean, dialog: boolean, banner = 0): [number, number] {
   const [w, h] = PAGE_SIZE[page];
-  const height = h + (statusBar ? STATUS_BAR_HEIGHT : 0);
+  const height = h + (statusBar ? STATUS_BAR_HEIGHT : 0) + banner;
   return dialog ? [Math.max(w, DIALOG_SIZE[0]), Math.max(height, DIALOG_SIZE[1])] : [w, height];
 }
 
@@ -123,12 +123,13 @@ function useWindowSize(page: Page, settings: Settings) {
   const status = settings.appearance.statusBar.enabled;
   const permissions = useApp((s) => s.showPermissions && (s.capabilities?.missingPermissions.length ?? 0) > 0);
   const dialog = !settings.behavior.onboardingDone || permissions;
+  const banner = useApp((s) => s.bannerHeight);
   useEffect(() => {
-    const [w, h] = windowSize(page, status, dialog);
+    const [w, h] = windowSize(page, status, dialog, banner);
     void getCurrentWindow()
       .setSize(new LogicalSize(Math.round(w * scale), Math.round(h * scale)))
       .catch(() => undefined);
-  }, [page, scale, status, dialog]);
+  }, [page, scale, status, dialog, banner]);
 }
 
 const KEYBIND_ACTIONS: Record<keyof Keybinds, (d: Settings) => void | Page> = {
