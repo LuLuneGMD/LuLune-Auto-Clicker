@@ -98,7 +98,10 @@ pub fn run() {
         );
     }
 
-    let mut builder = tauri::Builder::default().plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
+    // By default the window library reads the raw keyboard while one of our
+    // windows is in front, and Windows then stops calling the hotkey's hook.
+    let builder = tauri::Builder::default().device_event_filter(tauri::DeviceEventFilter::Always);
+    let mut builder = builder.plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
         if let Some(core) = app.try_state::<Shared>() {
             if argv.iter().any(|a| a == "--quit") {
                 // Not from inside this callback: it runs within a window

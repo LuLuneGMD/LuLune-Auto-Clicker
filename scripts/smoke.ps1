@@ -97,6 +97,7 @@ try {
   $after = Show-Page "simple"
   if ($after.X -ne $before.X -or $after.Y -ne $before.Y) { throw "the window did not go back to $($before.X),$($before.Y)" }
 
+  # The app's own window is in front, where its hotkey once went unheard.
   [void][Win]::SetCursorPos(400, 200)
   Send-Hotkey
   Start-Sleep 3
