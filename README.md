@@ -25,7 +25,7 @@ The project is inspired by the features and the look of Blur AutoClicker, but al
 | Linux | ✅ | ✅ | On a GitHub test machine (Ubuntu, X11): the `.deb` installs, the hotkey starts and stops real clicks, a zone can be drawn. Not tried yet: Wayland, `.rpm`, `.AppImage` |
 | macOS | ✅ | ✅ | On a GitHub test machine (Apple Silicon): the app installs from the DMG, the hotkey starts and stops real clicks. Not tried yet: Intel Macs, the permission screens, drawing a zone |
 
-Built-in updates stay off until a signing key is set (see [Releasing](#releasing)).
+RustClicker looks for new versions when it starts and offers to install them.
 
 ## Installation
 

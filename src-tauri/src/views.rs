@@ -48,13 +48,14 @@ pub fn update_main_rect(core: &Shared) {
     *lock(&core.input.main_rect) = rect;
 }
 
-/// GTK never makes a fixed-size window smaller than its default size, which
-/// would leave the simple page as tall as the window was created.
+/// GTK gives a fixed-size window the larger of its default size and the size
+/// asked for, which would leave the simple page as tall as the window was
+/// created. Without any default size it ignores the size asked for, hence 1.
 #[cfg(target_os = "linux")]
 pub fn let_main_shrink(window: &WebviewWindow) {
     use gtk::prelude::GtkWindowExt;
     match window.gtk_window() {
-        Ok(w) => w.set_default_size(-1, -1),
+        Ok(w) => w.set_default_size(1, 1),
         Err(e) => log::warn!("the window keeps its first height: {e}"),
     }
 }

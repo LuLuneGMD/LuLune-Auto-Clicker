@@ -140,6 +140,7 @@ if [ "$(uname -s)" != Darwin ]; then
   sleep 2
   open_drawing() {
     size_of "$name"
+    [ "$width" -eq 780 ] && [ "$height" -eq 570 ] || fail "the zones page has the wrong size"
     xdotool mousemove $((x + width - 81)) $((y + 78)) click 1
     sleep 3
   }
@@ -178,7 +179,7 @@ if [ "$(uname -s)" != Darwin ]; then
   sleep 2
   size_of "$name"
   shot 6-simple
-  [ "$height" -le 200 ] || fail "the simple page is too tall"
+  [ "$width" -eq 790 ] && [ "$height" -le 200 ] || fail "the simple page has the wrong size"
 fi
 
 # A second launch must reach the running copy and change its page.
