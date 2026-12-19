@@ -1,13 +1,13 @@
 {
   "name": "RustClicker",
   "identifier": "",
-  "version": "1.0.0",
+  "version": "3.0.0",
   "publisher": "RustClicker contributors",
   "description": "Fast, precise and lightweight auto clicker for Windows, macOS and Linux.",
   "accent": "#2fd46b",
   "links": {
-    "website": "",
-    "repository": "",
+    "website": "https://lulunegmd.github.io/LuLune-Auto-Clicker/",
+    "repository": "https://github.com/LuLuneGMD/LuLune-Auto-Clicker",
     "discord": "",
     "donate": ""
   },

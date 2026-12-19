@@ -15,7 +15,7 @@ The project is inspired by the features and the look of Blur AutoClicker, but al
 
 > [!NOTE]
 > RustClicker replaces **LuLune AutoClicker**, the Electron app that used to live here. It is a new program written from scratch.
-> No RustClicker version has been published yet: build it from source (see [Development](#development)), or keep using [LuLune AutoClicker v2.0.1](https://github.com/LuLuneGMD/LuLune-Auto-Clicker/releases/tag/v2.0.1), which stays available.
+> Versions start at 3.0.0 to follow on from it. Download RustClicker from the [website](https://lulunegmd.github.io/LuLune-Auto-Clicker/#download). [LuLune AutoClicker v2.0.1](https://github.com/LuLuneGMD/LuLune-Auto-Clicker/releases/tag/v2.0.1) stays available.
 
 ## Status
 
@@ -195,7 +195,7 @@ Anyone with write access to the repository can publish a version. Nothing has to
 
 1. Set the new `version` in [brand.json](brand.json), run `npm run brand`, then commit and push.
 2. Wait for the green tick of the CI run in the **Actions** tab.
-3. Push a tag with the same number: `git tag v1.0.0`, then `git push origin v1.0.0`.
+3. Push a tag with the same number: `git tag v3.0.1`, then `git push origin v3.0.1`.
 4. [release.yml](.github/workflows/release.yml) builds everything and prepares a **draft** in the **Releases** tab. If one system fails to build, no draft is created.
 5. Open the draft, check the files and the notes, then click **Publish release**.
 
