@@ -1,7 +1,7 @@
 // File names carry the version, so the download buttons are filled from the
 // latest published RustClicker release. Without an answer from GitHub they keep
 // their default link, the releases page.
-const REPO = "LuLuneGMD/LuLune-Auto-Clicker";
+const REPO = "LuLuneGMD/RustClicker";
 
 function visitorSystem() {
   const agent = navigator.userAgent;

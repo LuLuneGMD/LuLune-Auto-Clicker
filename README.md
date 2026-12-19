@@ -15,7 +15,7 @@ The project is inspired by the features and the look of Blur AutoClicker, but al
 
 > [!NOTE]
 > RustClicker replaces **LuLune AutoClicker**, the Electron app that used to live here. It is a new program written from scratch.
-> Versions start at 3.0.0 to follow on from it. Download RustClicker from the [website](https://lulunegmd.github.io/LuLune-Auto-Clicker/#download). [LuLune AutoClicker v2.0.1](https://github.com/LuLuneGMD/LuLune-Auto-Clicker/releases/tag/v2.0.1) stays available.
+> Versions start at 3.0.0 to follow on from it. Download RustClicker from the [website](https://lulunegmd.github.io/RustClicker/#download). [LuLune AutoClicker v2.0.1](https://github.com/LuLuneGMD/RustClicker/releases/tag/v2.0.1) stays available.
 
 ## Status
 

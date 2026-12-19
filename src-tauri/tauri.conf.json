@@ -93,7 +93,7 @@
         "bundleMediaFramework": false
       }
     },
-    "homepage": "https://lulunegmd.github.io/LuLune-Auto-Clicker/"
+    "homepage": "https://lulunegmd.github.io/RustClicker/"
   },
   "plugins": {
     "updater": {
