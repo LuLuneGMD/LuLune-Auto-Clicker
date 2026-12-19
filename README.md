@@ -59,7 +59,7 @@ Open the `.dmg` and drag RustClicker to Applications.
 On first launch, RustClicker asks for two permissions (System Settings › Privacy & Security) and shows a screen that takes you there:
 **Accessibility** to click, and **Input Monitoring** to see the hotkey while other apps are in front.
 
-If the build is not signed with an Apple Developer ID, right-click the app and choose Open the first time.
+If the build is not signed with an Apple Developer ID, macOS blocks the first launch: open System Settings › Privacy & Security and click Open Anyway.
 
 ### Linux (X11 and Wayland)
 
@@ -185,7 +185,7 @@ How the code is organised:
 - `src-tauri`: the app. `src`: the React interface.
 - `installer`: the Windows installer (WebView2 window, app compressed with Brotli).
 - `packaging`: DMG background, desktop files, udev rule and Linux post-install script.
-- `website`: the project's web page, published by [static.yml](.github/workflows/static.yml). It still presents LuLune AutoClicker.
+- `website`: the project's web page, published by [static.yml](.github/workflows/static.yml). Its download buttons find the latest published RustClicker version by themselves.
 
 **Renaming the app**: change `name` in [brand.json](brand.json), then run `npm run brand`. Windows, notification area, installers, folders and identifiers follow.
 
