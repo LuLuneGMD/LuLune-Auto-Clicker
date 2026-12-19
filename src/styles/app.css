@@ -323,6 +323,16 @@ code {
   gap: 0 28px;
 }
 
+@container page (max-width: 1080px) {
+  .columns .sides {
+    column-gap: 4px;
+  }
+
+  .columns .side {
+    gap: 2px;
+  }
+}
+
 @container page (max-width: 960px) {
   .columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));

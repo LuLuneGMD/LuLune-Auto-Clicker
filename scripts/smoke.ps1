@@ -65,8 +65,9 @@ function Assert-Size($w, $width, $least, $most) {
   if ($w.Width -ne $width -or $w.Height -lt $least -or $w.Height -gt $most) { throw "expected $width by $least to $most" }
 }
 function Send-Hotkey {
-  foreach ($step in @(0x11, 0), @(0x59, 0), @(0x59, 2), @(0x11, 2)) {
-    [Win]::keybd_event($step[0], 0, $step[1], [UIntPtr]::Zero)
+  # Control and Y, with the scan codes a real keyboard sends.
+  foreach ($step in @(0x11, 0x1D, 0), @(0x59, 0x15, 0), @(0x59, 0x15, 2), @(0x11, 0x1D, 2)) {
+    [Win]::keybd_event($step[0], $step[1], $step[2], [UIntPtr]::Zero)
     Start-Sleep -Milliseconds 50
   }
 }
